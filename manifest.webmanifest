@@ -1,0 +1,16 @@
+{
+  "name": "Videoanalyse & Stroboskop",
+  "short_name": "Videoanalyse",
+  "description": "Videoanalyse von Bewegungen mit Stroboskopbild, Diagrammen und Modellen – offline, die Videos bleiben auf dem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0072B2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
