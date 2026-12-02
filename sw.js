@@ -1,7 +1,7 @@
 // Service Worker der Videoanalyse-App: speichert alle Dateien beim ersten Aufruf (offline nutzbar).
 // Der Cache-Name enthält die Versionsnummer – bei einer neuen Version wird neu geladen.
 // Es werden nur Dateien der eigenen Adresse zwischengespeichert; Videos und Messwerte verlassen das Gerät nie.
-const CACHE = 'videoanalyse-3.2';
+const CACHE = 'videoanalyse-4.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

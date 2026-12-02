@@ -26,6 +26,7 @@
   --stage:#1a1d23; --r:10px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
 body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--fg);background:var(--bg);
   display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -181,6 +182,35 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
 .seg button{min-height:44px;padding:0 .7em}
 .fncard .r2{font-weight:700;margin-left:.6em}
 .fnchart{width:100%;display:block;margin-top:.4em;border:1px solid #e1e4ea;border-radius:6px}
+/* ---------- Version 4: einfache und erweiterte Ansicht ---------- */
+body:not(.simple) .simple-only{display:none!important}
+body.simple .adv-only, body.simple details.guide, body.simple .ibtn, body.simple #hintBtn, body.simple .chartwrap .btnrow{display:none!important}
+body:not(.simple) details.more > summary{display:none}
+details.more{margin:.6em 0;border-top:1.5px solid var(--line);padding-top:.3em}
+details.more > summary{cursor:pointer;color:var(--muted);font-weight:600;min-height:44px;display:flex;align-items:center}
+.taskrow{display:flex;gap:.6em;align-items:flex-start;justify-content:space-between}
+.task{font-size:1.08em;font-weight:600;margin:.2em 0 .5em}
+.helpbtn{flex:none;background:#fff8e1;border-color:#e0c36a}
+.helpbox{background:#fff8e1;border:1.5px solid #e0c36a;border-radius:8px;padding:.5em .7em;margin:.2em 0 .6em}
+.helpbox .lvl{font-size:.85em;color:var(--muted);font-weight:700}
+.term{text-decoration:underline dotted 2px;text-underline-offset:3px;cursor:help}
+.small{font-size:.9em}
+.warnline{display:flex;gap:.4em;align-items:center;flex-wrap:wrap;background:#fff1e6;border:1.5px solid #e8a36b;border-radius:8px;padding:.15em .5em;margin:.2em 0 .5em;font-size:.95em}
+.warnline button{min-height:36px;padding:.1em .6em}
+.layers4{display:grid;grid-template-columns:1fr 1fr;gap:0 .8em}
+#steps button .chk{display:none;color:var(--ok);font-weight:700}
+#steps button.done .chk{display:inline}
+.trimwrap{margin:.3em 0 .6em}
+.trim{display:flex;gap:.5em;align-items:center}
+.trim canvas{width:72px;height:auto;border-radius:4px;background:#222;flex:none}
+.trimtrack{position:relative;flex:1;height:44px;background:#dfe3e9;border-radius:22px;touch-action:none;min-width:80px}
+.trimsel{position:absolute;top:8px;bottom:8px;background:#9cc6e6;border-radius:14px}
+.trimh{position:absolute;top:0;width:30px;height:44px;margin-left:-15px;border-radius:15px;background:var(--acc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:ew-resize;touch-action:none}
+.trimh.act{background:#E69F00}
+.trimh:focus-visible{outline:3px solid #E69F00;outline-offset:2px}
+.fncard.simple .param label{min-width:9.5em}
+.pulse{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(230,159,0,.6)}}
 .colorswatch{display:inline-block;width:44px;height:44px;border-radius:50%;border:3px solid #000;box-shadow:0 0 0 2px #fff inset;vertical-align:middle}
 .rec{color:var(--ok, #2f7a4d);font-weight:700}
 .tmode{flex-wrap:wrap}
@@ -233,7 +263,19 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
   <aside id="panel">
     <!-- ================= SCHRITT 1 ================= -->
     <section class="step" data-step="1">
-      <h2>1 · Video laden</h2>
+      <h2><span class="stepno"></span>Video laden</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">Wähle dein Video – oder probiere die App mit einem Demo-Video aus.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+        <div class="btnrow"><button class="primary" id="sFile">🎞 Video wählen</button><button id="sDemo">▶ Demo ausprobieren</button>
+          <select id="sDemoSel" aria-label="Welches Demo-Video"><option value="1d">Wagen bremst (1D)</option><option value="2d">Wurf (2D)</option></select></div>
+        <div class="row"><span>In <span class="term" data-help="slow">Zeitlupe</span> gefilmt?</span><button data-slowmo="0">Nein</button><button data-slowmo="1">Ja</button></div>
+        <div class="row" id="sSlowBox" hidden><label for="sRecFps">Die Kamera hat mit</label><input id="sRecFps" type="text" inputmode="decimal" placeholder="z. B. 240" style="width:5em"><span>Bildern pro Sekunde gefilmt</span></div>
+        <p class="muted small" id="sVidInfo"></p>
+      </div>
+      <div id="loadErr" class="warnbox" hidden></div>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <h3>Was untersuchst du? <button class="ibtn" data-help="dim" aria-label="Erklärung 1D und 2D">ⓘ</button></h3>
       <div class="dimchoice">
         <label class="dimopt"><input type="radio" name="dim" value="1" data-bind="dim" data-type="num"><span><b>Bewegung entlang einer Linie (1D)</b><br><span class="muted">z. B. Wagen auf der Fahrbahn, fallender Ball, schiefe Ebene – eine Achse s, Diagramme t-s, t-v, t-a</span></span></label>
@@ -251,7 +293,7 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
       </div>
       <div class="btnrow"><button id="demo1Btn">▶ Demo 1D: Wagen bremst</button><button id="demoBtn">▶ Demo 2D: Wurf</button></div>
       <label class="row"><input type="checkbox" data-bind="demoNoise"> Messrauschen in den Demos (realistischer, Positionen um bis zu ±1,5 Pixel verschoben)</label>
-      <div id="loadErr" class="warnbox" hidden></div>
+      
       <div id="vidInfo" class="box" hidden></div>
       <h3>Bildrate und Zeit <button class="ibtn" data-help="fps" aria-label="Erklärung Bildrate">ⓘ</button></h3>
       <div class="row"><label for="fpsIn"><b>Bildrate der Datei:</b></label>
@@ -273,12 +315,14 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
           <li>Oder eine andere Kamera-App verwenden bzw. das Video in MP4 (H.264) umwandeln.</li>
           <li>Oder einen anderen Browser probieren (Safari, Edge oder Chrome).</li></ul>
       </details>
+            </div></details>
       <div class="navbtns"><span></span><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 2 ================= -->
     <section class="step" data-step="2">
-      <h2>2 · Tauglichkeit prüfen</h2>
+      <h2><span class="stepno"></span>Tauglichkeit prüfen</h2>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p>Die App prüft dein Video und gibt <b>nur Hinweise</b> – gesperrt wird nichts. ✔ heißt „passt“, ⚠ heißt „Messung wird ungenau“, ℹ ist ein Hinweis.</p>
         <p>Einige Punkte kann die App nicht selbst erkennen. Hake sie unten selbst ab.</p>
@@ -291,12 +335,29 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
       <h3>Gerade Kante prüfen (optional)</h3>
       <label class="row"><input type="checkbox" data-bind="edge.on"> Prüflinie einblenden</label>
       <p class="muted">Ziehe die beiden Enden der Linie auf eine Kante, die in Wirklichkeit gerade ist (Tischkante, Türrahmen). Biegt sich die Kante im Video von der Linie weg, verzerrt das Objektiv. Das ist ein Hinweis, keine Messung.</p>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 3 ================= -->
     <section class="step" data-step="3">
-      <h2>3 · Ausschnitt &amp; Zeit</h2>
+      <h2><span class="stepno"></span>Ausschnitt &amp; Zeit</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">Lege fest, wo die Bewegung anfängt und aufhört.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+
+      </div>
+      <div class="trimwrap">
+        <div class="trim" id="trim"><canvas id="trimThumbA" width="112" height="63" aria-hidden="true"></canvas>
+          <div class="trimtrack" id="trimTrack"><div class="trimsel" id="trimSel"></div>
+            <div class="trimh" id="trimA" role="slider" tabindex="0" aria-label="Erstes Bild"></div><div class="trimh" id="trimB" role="slider" tabindex="0" aria-label="Letztes Bild"></div></div>
+          <canvas id="trimThumbB" width="112" height="63" aria-hidden="true"></canvas></div>
+        <p class="muted small" id="trimTxt"></p>
+        <div class="btnrow"><button id="trimL" aria-label="Griff ein Bild zurück">◀ 1 Bild</button><button id="trimR" aria-label="Griff ein Bild vor">1 Bild ▶</button></div>
+        <div class="btnrow"><button class="primary" id="sAuto">⚡ Automatisch vorschlagen</button><button id="sCrop">▭ Bereich wählen</button></div>
+      </div>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p>Lege fest, welcher Teil des Videos ausgewertet wird: Suche mit den Pfeiltasten das Bild, in dem der Ball losfliegt, und tippe auf „Start = aktuelles Bild“. Ebenso für das Ende.</p>
         <p>Bereiche, die stören (z. B. die werfende Person), kannst du ausblenden. Dort sucht die Bewegungserkennung nicht.</p>
@@ -313,7 +374,8 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
       <label class="row"><input type="radio" name="t0" value="frame" data-bind="t0.mode"> bei Bild
         <input type="text" inputmode="numeric" data-bind="t0.frame" data-digits="0" data-int style="width:4.5em">
         <button id="t0Cur">= aktuelles Bild</button></label>
-      <h3>Bereiche ausblenden</h3>
+      <div class="btnrow"><button id="cropClear">Zuschnitt aufheben</button></div>
+      <div class="adv-only"><h3>Bereiche ausblenden</h3>
       <p class="muted">Werkzeug wählen und im Bild ein Rechteck aufziehen bzw. eine Fläche umfahren.</p>
       <div class="btnrow" data-tools>
         <button data-tool="rect">▭ Rechteck</button>
@@ -321,13 +383,23 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
         <button data-tool="pan">✋ Verschieben/Zoomen</button>
       </div>
       <div class="btnrow"><button id="maskUndo">Letzten Bereich löschen</button><button id="maskClear">Alle löschen</button></div>
-      <p class="muted" id="maskTxt"></p>
+      <p class="muted" id="maskTxt"></p></div>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 4 ================= -->
     <section class="step" data-step="4">
-      <h2>4 · Maßstab &amp; Koordinatensystem</h2>
+      <h2><span class="stepno"></span>Maßstab &amp; Koordinatensystem</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">Zieh die blauen Enden auf den Meterstab und gib seine Länge ein.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+        <div class="row"><label for="sLen">Länge des <span class="term" data-help="scale">Maßstabs</span>:</label><input id="sLen" type="text" inputmode="decimal" data-bind="scale.len" data-digits="3" data-min="0.0001"><span>m</span></div>
+        <p class="muted small" id="sDimTxt"></p>
+        <div class="row"><label class="row"><input type="radio" name="sdim" value="1" data-bind="dim" data-type="num"> 1D – entlang einer Linie</label><label class="row"><input type="radio" name="sdim" value="2" data-bind="dim" data-type="num"> 2D – in der Ebene</label></div>
+      </div>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p>Ziehe die beiden <b>blauen Endpunkte</b> genau an die Enden deines Maßstabs (z. B. Meterstab) und trage seine echte Länge ein.</p>
         <p>Ziehe danach den <b>Ursprung</b> (weißes Kreuz) an die gewünschte Stelle. Lege mit den Pfeil-Knöpfen fest, in welche Richtung die Achse(n) zeigen. Mit dem kleinen Drehgriff kannst du das System z. B. an einer Tischkante oder einer schiefen Ebene ausrichten.</p>
@@ -347,12 +419,22 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
         <input type="range" id="angRange" min="-45" max="45" step="0.1" data-bind="coord.ang">
         <input type="text" inputmode="decimal" data-bind="coord.ang" data-digits="1" style="width:4.5em"></div>
       <div class="btnrow" data-tools><button data-tool="pan">✋ Verschieben/Zoomen</button></div>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 5 ================= -->
     <section class="step" data-step="5">
-      <h2>5 · Messpunkte erfassen</h2>
+      <h2><span class="stepno"></span>Messpunkte erfassen</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">Lass die App den Körper in jedem Bild finden und prüfe die Punkte.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+        <div class="btnrow"><button class="primary" id="sTrack">⚙ Automatisch erfassen</button><button data-tool="point" id="sHand">✚ Von Hand setzen</button><button id="sDel" hidden>Punkt löschen</button></div>
+        <div class="row" id="sColorHint" hidden><span>Die App findet den Körper schlecht –</span><button data-tool="pickColor" id="sPickColor">🎨 Ball antippen (Farbe)</button></div>
+        <p class="muted small" id="sPtTxt"></p>
+      </div>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p><b>Automatisch:</b> Tippe auf „Automatisch erfassen“. Die App sucht in jedem Bild das bewegte Objekt. Kontrolliere danach jeden Punkt.</p>
         <p><b>Von Hand:</b> Tippe im Bild auf die Mitte des Balls. Die App springt dann zum nächsten Bild. Punkte kannst du jederzeit verschieben.</p>
@@ -402,12 +484,24 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
          <span class="legendkey"><svg width="18" height="18"><path d="M9 2 L16 9 L9 16 L2 9Z" fill="#56B4E9" stroke="#000" stroke-width="2"/></svg> von Hand</span></p>
       <p id="ptTxt" class="muted"></p>
       <p id="missTxt" class="muted"></p>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 6 ================= -->
     <section class="step" data-step="6">
-      <h2>6 · Stroboskopbild &amp; Ebenen</h2>
+      <h2><span class="stepno"></span>Stroboskopbild &amp; Ebenen</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">So sieht die Bewegung als <span class="term" data-help="strobo">Stroboskopbild</span> aus – blende ein, was du brauchst.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+        <div class="layers4">
+          <label class="row"><input type="checkbox" data-bind="layers.coords"> Koordinatensystem</label>
+          <label class="row"><input type="checkbox" data-bind="layers.grid"> Gitter</label>
+          <label class="row"><input type="checkbox" data-bind="layers.points"> Messpunkte</label>
+          <label class="row"><input type="checkbox" data-bind="models.fn.on"> Modell</label></div>
+      </div>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p>Erzeuge das Stroboskopbild: Der Ball aus allen Messbildern wird in ein einziges Bild kopiert – in gleichen Zeitabständen.</p>
         <p>Entscheide dann selbst, was du sehen willst: Schalte Koordinatensystem, Gitter, Messpunkte oder Modelle ein und aus.</p>
@@ -449,27 +543,45 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
       </div>
       <div class="btnrow"><button class="primary" id="pngBtn">🖼 Ansicht als PNG speichern</button></div>
       <p class="muted">Gespeichert wird das ganze Bild in voller Auflösung – genau mit den eingeschalteten Ebenen.</p>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 7 ================= -->
     <section class="step" data-step="7">
-      <h2>7 · Modelle vergleichen</h2>
+      <h2><span class="stepno"></span>Modelle vergleichen</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">Wähle einen Funktionstyp und passe die Regler so an, dass die Kurve zu den Punkten passt.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+        <div id="sFnCards"></div>
+      </div>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p>Wähle für <b class="only1d">s(t)</b><b class="only2d">x(t) und y(t)</b> einen Funktionstyp: konstant, linear, quadratisch, exponentiell oder Sinus. Verschiebe dann die Regler, bis die Kurve im kleinen Diagramm gut durch die Messpunkte geht.</p>
         <p>„Automatisch anpassen“ macht einen Vorschlag (Ausgleichsrechnung). Du kannst ihn danach mit den Reglern weiter verändern. R² zeigt, wie gut es passt (1 = perfekt).</p>
         <p class="tipp"><b>Tipp:</b> Probiere mehrere Funktionstypen aus. Welcher passt am besten – und was bedeuten seine Werte physikalisch?</p>
       </details>
       <div id="fnCards"></div>
-      <details id="expertBox" class="box only2d"><summary><b>Weitere Modelle (Expertenmodus, nur 2D)</b></summary>
+      <details id="expertBox" class="box only2d adv-only"><summary><b>Weitere Modelle (Expertenmodus, nur 2D)</b></summary>
         <p class="muted">Fertige Ansätze mit physikalischen Parametern (Startwinkel, Vergleichsansatz) und der frühere Fit.</p>
         <div id="modelCards"></div></details>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><button class="primary" data-next>Weiter →</button></div>
     </section>
 
     <!-- ================= SCHRITT 8 ================= -->
     <section class="step" data-step="8">
-      <h2>8 · Diagramme &amp; Daten</h2>
+      <h2><span class="stepno"></span>Diagramme &amp; Daten</h2>
+      <div class="simple-only sblock">
+        <div class="taskrow"><p class="task">Lies aus den Diagrammen ab, wie sich der Körper bewegt.</p><button class="helpbtn" data-helpbtn aria-label="Hilfe zu diesem Schritt">💡 Hilfe</button></div>
+        <div class="helpbox" hidden></div>
+        <div class="warnlines"></div>
+        <div class="btnrow"><select id="sAddChart" aria-label="Diagramm hinzufügen"></select><button class="primary" id="sGal">🖼 Bilder für die Mappe</button></div>
+      </div>
+      <div class="charts" id="charts"></div>
+      <details class="box tbl"><summary><b>Messwerttabelle</b></summary><div class="tablewrap"><table class="data" id="dataTable"></table></div></details>
+      <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
       <details class="guide" open><summary>Anleitung</summary>
         <p>Hier siehst du die Messwerte als t-x- und t-y-Diagramm. Eingeschaltete Modelle erscheinen als Kurven.</p>
         <p>Die Tabelle kannst du kopieren oder als CSV-Datei für Excel bzw. GeoGebra speichern.</p>
@@ -477,11 +589,11 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
         <p>Ganz unten findest du die <b>Bildergalerie</b> mit fertigen Bildern für deine Aufzeichnungen.</p>
       </details>
       <div class="btnrow" id="chartToggles"></div>
-      <div class="charts" id="charts"></div>
-      <h3>Messwerttabelle</h3>
+      
+
       <label class="row"><input type="checkbox" data-bind="charts.vcols"> <span class="only2d">Geschwindigkeiten vₓ, vᵧ anzeigen</span><span class="only1d">Geschwindigkeit v und Beschleunigung a anzeigen</span></label>
       <div class="btnrow"><button id="copyTab">📋 Tabelle kopieren</button></div>
-      <div class="tablewrap"><table class="data" id="dataTable"></table></div>
+      
       <div class="btnrow">
         <button class="primary" id="csvDe">CSV für Excel (deutsch)</button>
         <button id="csvInt">CSV international (GeoGebra)</button>
@@ -490,12 +602,13 @@ body.dim1 .only2d,body:not(.dim1) .only1d{display:none!important}
       <h3>Bilder für deine Aufzeichnungen</h3>
       <p class="muted">Die App stellt passende Bilder zusammen: Übersicht, Stroboskopbild, Modellbild, Zerlegung, Diagramme und Tabelle – zugeschnitten und mit großer Schrift, damit Zahlen auch klein gut lesbar sind.</p>
       <div class="btnrow"><button class="primary" id="galBtn">🖼 Bildergalerie öffnen</button></div>
+            </div></details>
       <div class="navbtns"><button data-prev>← Zurück</button><span></span></div>
     </section>
   </aside>
 </main>
 
-<footer><span>🔒 Offline-App, keine Daten verlassen das Gerät.</span><span>Videoanalyse &amp; Stroboskop · Version 3.2 – Stand 01.12.2026</span></footer>
+<footer><span>🔒 Offline-App, keine Daten verlassen das Gerät.</span><span>Videoanalyse &amp; Stroboskop · Version 4.0 – Stand 02.12.2026</span></footer>
 <div id="pop" role="dialog"></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="inner"></div></div>
 <div id="toast" role="status"></div>
@@ -547,6 +660,16 @@ const Pref = {
   get(k, d) { try { const v = localStorage.getItem('videoanalyse.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('videoanalyse.' + k, JSON.stringify(v)); } catch (e) { /* egal */ } }
 };
+/* ---------- Ansicht und Lehrkraft-Einstellungen (auch per Adresse: ?ansicht=erweitert&modellvorschlag=sofort&auto=aus) ---------- */
+const QS = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
+const CFG = {
+  view: ['einfach', 'erweitert'].includes(QS.get('ansicht')) ? QS.get('ansicht') : null,       // aus der Adresse (wird nicht gespeichert)
+  mv: ['sofort', 'nach-versuch', 'aus'].includes(QS.get('modellvorschlag')) ? QS.get('modellvorschlag') : null,
+  auto: QS.get('auto') !== 'aus'
+};
+const isSimple = () => document.body.classList.contains('simple');
+/** Meldung nur in der erweiterten Ansicht (in „Einfach“ nur Ergebnisse melden) */
+function note(msg, ms) { if (!isSimple()) toast(msg, ms); }
 /** wird vom Build-Skript für die Web-Fassung auf true gesetzt */
 const WEB_BUILD = true;
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -610,7 +733,7 @@ const Busy = {
 };
 
 /* ===================== 1  ZUSTAND ===================== */
-const APP_VERSION = 'Version 3.2 – Stand 01.12.2026';
+const APP_VERSION = 'Version 4.0 – Stand 02.12.2026';
 const MAX_WORK_W = 1920;   // Arbeitsauflösung (Anzeige, Stroboskop, PNG). Größere Videos werden verkleinert.
 const ANA_W = 640;         // Rechenauflösung für die Bewegungserkennung
 
@@ -627,6 +750,9 @@ function freshState() {
     scale: { p1: { x: 0, y: 0 }, p2: { x: 0, y: 0 }, len: 1, set: false },
     coord: { ox: 0, oy: 0, ang: 0, set: false, flipX: false, flipY: false },
     demoNoise: true,          // Demos mit kleinem Messrauschen (±1,5 px)
+    crop: null,               // räumlicher Ausschnitt {x,y,w,h} in Arbeitskoordinaten (nur eine Sicht)
+    dimAuto: true,            // 1D/2D noch als Vorschlag der App (bis die Nutzerin bzw. der Nutzer selbst wählt)
+    dimSug: null, fnTried: { x: false, y: false }, fnMsg: { x: '', y: '' }, visited: {},
     dim: 1,                   // 1 = Bewegung entlang einer Linie (Vorgabe, einfacher Einstieg), 2 = Bewegung in der Ebene
     fn: { x: { type: 'none', p: {} }, y: { type: 'none', p: {} } },   // Funktionsmodelle s(t) bzw. x(t), y(t)
     points: {},               // Bildnummer -> {x,y,auto,r}
@@ -648,7 +774,7 @@ function freshState() {
       fit: { on: false, res: null, xMode: 'lin', yMode: 'quad' },
       fn: { on: true }
     },
-    charts: { ts: true, tv: true, ta: false, tx: true, ty: true, tvx: false, tvy: false, tax: false, tay: false, models: true, deriv: true, vcols: false },
+    charts: { ts: true, tv: false, ta: false, tx: true, ty: true, tvx: false, tvy: false, tax: false, tay: false, models: true, deriv: true, vcols: false },
     ui: { offset: false }
   };
 }
@@ -732,16 +858,22 @@ class VideoSource {
   constructor(video, name) { this.type = 'video'; this.v = video; this.name = name; }
   get vw() { return this.v.videoWidth; } get vh() { return this.v.videoHeight; }
   get duration() { return this.v.duration; }
-  draw(n, ctx, w, h) {
+  draw(n, ctx, w, h, rect) {
     return Lock.run(async () => {
       const v = this.v, t = Math.min((n + 0.5) / S.fps, Math.max(0, v.duration - 0.0005));
       if (Math.abs(v.currentTime - t) > 1e-5 || v.seeking) await seekVideo(v, t);
-      ctx.drawImage(v, 0, 0, w, h);
+      if (rect) { const f = v.videoWidth / S.W; ctx.drawImage(v, rect.x * f, rect.y * f, rect.w * f, rect.h * f, 0, 0, w, h); }
+      else ctx.drawImage(v, 0, 0, w, h);
     });
   }
 }
 
 /** Eingebautes Demo-Video: waagerechter Wurf mit bekannten Werten, direkt als Bildfolge gezeichnet */
+/** Zeichen-Transformation der Demos (1280×720) auf ein Ziel, optional nur ein Ausschnitt (Arbeitskoordinaten) */
+function demoXf(ctx, w, h, rect) {
+  if (!rect) return ctx.setTransform(w / 1280, 0, 0, h / 720, 0, 0);
+  const q = 1280 / S.W, kx = w / (rect.w * q), ky = h / (rect.h * q); ctx.setTransform(kx, 0, 0, ky, -rect.x * q * kx, -rect.y * q * ky);
+}
 class DemoSource {
   constructor() {
     this.type = 'demo'; this.name = 'Demo-Video (eingebaut)';
@@ -754,8 +886,9 @@ class DemoSource {
   ballPos(t) {
     const P = this.PXM;
     if (t < this.te) return { x: this.edgeX - this.v0 * P * (this.te - t), y: this.yTable };
-    const tau = t - this.te;
-    let y = this.yTable + 0.5 * this.g * P * tau * tau;
+    // nach dem Aufprall bleibt der Ball liegen (Flugphase unverändert)
+    const tl = Math.sqrt(2 * (this.yFloor - this.yTable) / (this.g * P)), tau = Math.min(t - this.te, tl);
+    const y = this.yTable + 0.5 * this.g * P * tau * tau;
     return { x: this.edgeX + this.v0 * P * tau, y: Math.min(y, this.yFloor) };
   }
   makeBg() {
@@ -782,9 +915,9 @@ class DemoSource {
     x.fillText('0', 600, 72); x.fillText('50 cm', 850, 72); x.fillText('1 m', 1100, 72);
     return c;
   }
-  draw(n, ctx, w, h) {
+  draw(n, ctx, w, h, rect) {
     return Lock.run(async () => {
-      ctx.save(); ctx.setTransform(w / 1280, 0, 0, h / 720, 0, 0);
+      ctx.save(); demoXf(ctx, w, h, rect);
       ctx.drawImage(this.bg, 0, 0);
       const p0 = this.ballPos(n / this.fps), nz = demoNoise(n, 11), p = { x: p0.x + nz.x, y: p0.y + nz.y };
       const g = ctx.createRadialGradient(p.x - 5, p.y - 6, 2, p.x, p.y, this.r);
@@ -815,9 +948,9 @@ class DemoSource1D extends DemoSource {
     x.fillStyle = '#111'; x.font = 'bold 20px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('0', 600, 72); x.fillText('50 cm', 850, 72); x.fillText('1 m', 1100, 72);
     return c;
   }
-  draw(n, ctx, w, h) {
+  draw(n, ctx, w, h, rect) {
     return Lock.run(async () => {
-      ctx.save(); ctx.setTransform(w / 1280, 0, 0, h / 720, 0, 0); ctx.drawImage(this.bg, 0, 0);
+      ctx.save(); demoXf(ctx, w, h, rect); ctx.drawImage(this.bg, 0, 0);
       const p0 = this.ballPos(n / this.fps), nz = demoNoise(n, 23), p = { x: p0.x + nz.x, y: p0.y + nz.y };
       ctx.fillStyle = '#d9471f'; ctx.fillRect(p.x - 36, p.y - 18, 72, 36); ctx.fillStyle = '#a3300f'; ctx.fillRect(p.x - 36, p.y + 12, 72, 6);
       ctx.fillStyle = '#2b2b2b'; for (const dx of [-22, 22]) { ctx.beginPath(); ctx.arc(p.x + dx, p.y + 25, 8, 0, Math.PI * 2); ctx.fill(); }
@@ -829,9 +962,39 @@ const Src = { cur: null };
 
 /** Rechenauflösung (herunterskaliert) */
 const Ana = {
-  cv: null, ctx: null, aw: 0, ah: 0, a: 1,
-  setup() { this.aw = Math.min(ANA_W, S.W); this.a = this.aw / S.W; this.ah = Math.max(1, Math.round(S.H * this.a)); this.cv = mkCanvas(this.aw, this.ah); this.ctx = this.cv.getContext('2d', { willReadFrequently: true }); },
-  async frame(n) { await Src.cur.draw(n, this.ctx, this.aw, this.ah); return this.ctx.getImageData(0, 0, this.aw, this.ah); }
+  cv: null, ctx: null, aw: 0, ah: 0, a: 1, ox: 0, oy: 0, rect: null,
+  /** Mit Ausschnitt wird nur dieser verarbeitet – mit höherer Auflösung (bis 640 px Breite des Ausschnitts) */
+  setup() {
+    const r = S.crop || { x: 0, y: 0, w: S.W, h: S.H }; this.rect = S.crop ? r : null; this.ox = r.x; this.oy = r.y;
+    this.aw = Math.max(1, Math.round(Math.min(ANA_W, r.w))); this.a = this.aw / r.w; this.ah = Math.max(1, Math.round(r.h * this.a));
+    this.cv = mkCanvas(this.aw, this.ah); this.ctx = this.cv.getContext('2d', { willReadFrequently: true });
+  },
+  cache: null,
+  async frame(n) { if (this.cache && this.cache.has(n)) return this.cache.get(n); await Src.cur.draw(n, this.ctx, this.aw, this.ah, this.rect); return this.ctx.getImageData(0, 0, this.aw, this.ah); },
+  /** Bilder a…b beim Abspielen mitlesen (requestVideoFrameCallback) – viel schneller als jedes Bild einzeln anzuspringen (Safari) */
+  async prefetch(a, b, tok) {
+    const got = await this.prefetchPass(a, b, tok, 1, null);
+    if (this.cache && !tok.cancelled && this.cache.size < 0.9 * (b - a + 1)) await this.prefetchPass(a, b, tok, 0.5, this.cache);
+    return this.cache ? this.cache.size : 0;
+  },
+  prefetchPass(a, b, tok, rate, keep) {
+    this.cache = keep;
+    if (!Src.cur || Src.cur.type !== 'video' || !hasRVFC || b - a < 20) return Promise.resolve(0);
+    const cap = (IS_IOS ? 60 : 160) * 1e6, per = this.aw * this.ah * 4, maxN = Math.floor(cap / per); if (maxN < 20) return Promise.resolve(0);
+    const cache = keep || new Map(), r = this.rect, cx = this.ctx, aw = this.aw, ah = this.ah; this.cache = cache;
+    return Lock.run(() => new Promise(res => {
+      const v = Src.cur.v; let done = false;
+      const fin = () => { if (done) return; done = true; try { v.pause(); } catch (e) { } v.playbackRate = 1; IMG.frameN = -1; res(cache.size); };
+      const cb = (now, meta) => {
+        if (done) return; const n = Math.round(meta.mediaTime * S.fps);
+        if (n >= a && n <= b && !cache.has(n) && cache.size < maxN) { if (r) { const f = v.videoWidth / S.W; cx.drawImage(v, r.x * f, r.y * f, r.w * f, r.h * f, 0, 0, aw, ah); } else cx.drawImage(v, 0, 0, aw, ah); cache.set(n, cx.getImageData(0, 0, aw, ah)); }
+        Busy.prog(0.25 * Math.min(1, (n - a) / Math.max(1, b - a)), 'Video wird gelesen …');
+        if (tok.cancelled || v.ended || n >= b || cache.size >= maxN) return fin(); v.requestVideoFrameCallback(cb);
+      };
+      v.muted = true; seekVideo(v, Math.max(0, (a - 1) / S.fps)).then(() => { v.playbackRate = rate; v.requestVideoFrameCallback(cb); const pl = v.play(); if (pl && pl.catch) pl.catch(fin); });
+      setTimeout(fin, ((b - a + 2) / S.fps / rate + 6) * 1000);
+    }));
+  },
 };
 /** Arbeitsbild in voller (Arbeits-)Auflösung zum Auslesen */
 const Work = { cv: null, ctx: null, setup() { this.cv = mkCanvas(S.W, S.H); this.ctx = this.cv.getContext('2d', { willReadFrequently: true }); } };
@@ -881,6 +1044,7 @@ function setupFrameBuffers() {
   IMG.stroboBg = null; IMG.stroboObj = null;
   Ana.setup(); Work.setup();
 }
+/* (Ana.setup berücksichtigt einen geladenen Ausschnitt S.crop) */
 function defaultGeometry() {
   const W = S.W, H = S.H;
   S.scale.p1 = { x: W * .35, y: H * .5 }; S.scale.p2 = { x: W * .65, y: H * .5 }; S.scale.set = false;
@@ -895,7 +1059,7 @@ function afterSourceLoaded(keep) {
   S.nFrames = Math.max(1, Math.floor(src.duration * S.fps + 1e-6));
   setupFrameBuffers();
   if (!keep) {
-    defaultGeometry(); S.points = {}; S.masks = []; S.trk.stats = null; S.trk.start = null; S.quality.shake = null;
+    defaultGeometry(); S.points = {}; S.masks = []; S.crop = null; S.dimSug = null; Warn.off.clear(); S.trk.stats = null; S.trk.start = null; S.quality.shake = null;
     S.range = { start: 0, end: S.nFrames - 1 }; S.strobo.valid = false; S.layers.base = 'video';
     Hist.clear();
   } else if (keep.W && keep.W !== S.W) rescaleAll(S.W / keep.W);
@@ -909,6 +1073,7 @@ function rescaleAll(f) {
   sp(S.scale.p1); sp(S.scale.p2); sp(S.edge.p1); sp(S.edge.p2); S.coord.ox *= f; S.coord.oy *= f;
   for (const k in S.points) { sp(S.points[k]); if (S.points[k].r) S.points[k].r *= f; }
   for (const m of S.masks) { if (m.type === 'rect') { m.x *= f; m.y *= f; m.w *= f; m.h *= f; } else m.pts = m.pts.map(p => [p[0] * f, p[1] * f]); }
+  if (S.crop) { const c = S.crop; c.x *= f; c.y *= f; c.w *= f; c.h *= f; }
 }
 
 let pendingSession = null;
@@ -948,7 +1113,7 @@ async function loadVideoFile(file) {
     Busy.end();
     // schwarzes Bild erkennen
     setTimeout(checkBlack, 500);
-    toast('Video geladen: ' + file.name);
+    note('Video geladen: ' + file.name);
   } catch (e) {
     Busy.end();
     showLoadErr(e.message === 'timeout' ? 'Das Video lädt nicht.' : 'Das Video lässt sich in diesem Browser nicht öffnen.');
@@ -975,15 +1140,15 @@ function loadDemo(kind) {
   S.fps = Src.cur.fps; S.fpsEst = Src.cur.fps;
   afterSourceLoaded(keep ? { W: keep.W } : null);
   if (kind === '1d') { S.charts.ta = false; }
-  buildModelUI(); toast(kind === '1d' ? 'Demo 1D geladen: Wagen bremst' : 'Demo 2D geladen: Wurf');
+  buildModelUI(); note(kind === '1d' ? 'Demo 1D geladen: Wagen bremst' : 'Demo 2D geladen: Wurf');
 }
 
 /* ===================== 4  BEWEGUNGSERKENNUNG & STROBOSKOP ===================== */
 /** Ausgeblendete Bereiche als Bitmaske in Rechenauflösung (1 = ignorieren) */
-function exclusionMap(w, h, a) {
+function exclusionMap(w, h, a, ox = 0, oy = 0) {
   const ex = new Uint8Array(w * h); if (!S.masks.length) return ex;
   const c = mkCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true });
-  x.scale(a, a); x.fillStyle = '#fff'; for (const m of S.masks) { maskPath(x, m); x.fill(); }
+  x.setTransform(a, 0, 0, a, -ox * a, -oy * a); x.fillStyle = '#fff'; for (const m of S.masks) { maskPath(x, m); x.fill(); }
   const d = x.getImageData(0, 0, w, h).data; for (let i = 0; i < ex.length; i++) ex[i] = d[i * 4 + 3] > 0 ? 1 : 0;
   return ex;
 }
@@ -1094,7 +1259,7 @@ const ColorPrev = {
   img() {
     if (IMG.frameN < 0 || !Ana.aw) return null;
     if (!this.cv || this.cv.width !== Ana.aw || this.cv.height !== Ana.ah) { this.cv = mkCanvas(Ana.aw, Ana.ah); this.ctx = this.cv.getContext('2d', { willReadFrequently: true }); this.ov = mkCanvas(Ana.aw, Ana.ah); this.key = ''; }
-    this.ctx.drawImage(IMG.frame, 0, 0, Ana.aw, Ana.ah); return this.ctx.getImageData(0, 0, Ana.aw, Ana.ah);
+    const r = Ana.rect || { x: 0, y: 0, w: S.W, h: S.H }; this.ctx.drawImage(IMG.frame, r.x, r.y, r.w, r.h, 0, 0, Ana.aw, Ana.ah); return this.ctx.getImageData(0, 0, Ana.aw, Ana.ah);
   },
   active() { return S.step === 5 && S.trk.mode !== 'motion' && !!S.trk.color && IMG.frameN >= 0; },
   /** berechnet die Vorschau neu, wenn sich Bild, Farbe, Toleranz oder Masken geändert haben */
@@ -1103,7 +1268,7 @@ const ColorPrev = {
     const c = S.trk.color, key = [IMG.frameN, S.trk.tol, c.L, c.a, c.b, JSON.stringify(S.masks), Ana.aw, S.srcInfo && S.srcInfo.name].join('|');
     if (key === this.key) return this.stats;
     const im = this.img(); if (!im) return null;
-    const d = colorMap(im, c, S.trk.tol, exclusionMap(Ana.aw, Ana.ah, Ana.a)), o = new ImageData(Ana.aw, Ana.ah), od = o.data;
+    const d = colorMap(im, c, S.trk.tol, exclusionMap(Ana.aw, Ana.ah, Ana.a, Ana.ox, Ana.oy)), o = new ImageData(Ana.aw, Ana.ah), od = o.data;
     for (let i = 0; i < d.length; i++) if (d[i]) { od[i * 4] = 255; od[i * 4 + 1] = 0; od[i * 4 + 2] = 255; od[i * 4 + 3] = 170; }
     this.ov.getContext('2d').putImageData(o, 0, 0);
     this.key = key; this.stats = colorStats(d, Ana.aw, Ana.ah); this.text(); return this.stats;
@@ -1122,9 +1287,9 @@ const ColorPrev = {
   /** Farbe an der angetippten Stelle aufnehmen */
   pick(ip) {
     const im = this.img(); if (!im) return;
-    const c = sampleColor(im, ip.x * Ana.a, ip.y * Ana.a, 4); if (!c) return;
+    const c = sampleColor(im, (ip.x - Ana.ox) * Ana.a, (ip.y - Ana.oy) * Ana.a, 4); if (!c) return;
     S.trk.color = c; S.trk.start = { x: ip.x, y: ip.y }; this.key = '';
-    const d = colorMap(im, c, S.trk.tol, exclusionMap(Ana.aw, Ana.ah, Ana.a)), st = colorStats(d, Ana.aw, Ana.ah);
+    const d = colorMap(im, c, S.trk.tol, exclusionMap(Ana.aw, Ana.ah, Ana.a, Ana.ox, Ana.oy)), st = colorStats(d, Ana.aw, Ana.ah);
     S.trk.colorOk = st.ok;
     if (S.trk.mode === 'motion') S.trk.mode = st.ok ? 'both' : 'color';
     setTool('pan'); App.refresh();
@@ -1199,22 +1364,23 @@ async function backgroundModel(tok, prog, ex) {
 }
 
 const Tracker = {
-  async run() {
+  async run(quiet) {
     if (!Src.cur) return toast('Bitte zuerst ein Video laden.');
     const { start, end } = S.range; if (end - start < 1) return toast('Der Analysebereich ist zu kurz (Schritt 3).');
     const mode = S.trk.mode, useColor = mode !== 'motion', useMotion = mode !== 'color', col = S.trk.color;
-    if (useColor && !col) return toast('Bitte zuerst den Ball antippen, damit die App seine Farbe kennt.', 4000);
+    if (useColor && !col) { toast('Bitte zuerst den Ball antippen, damit die App seine Farbe kennt.', 4000); return null; }
     const tok = Busy.start(useMotion ? 'Bewegungserkennung läuft …' : 'Ball wird über die Farbe gesucht …');
-    const { aw, ah, a } = Ana, ex = exclusionMap(aw, ah, a), th = S.trk.thresh;
+    const { aw, ah, a } = Ana, ex = exclusionMap(aw, ah, a, Ana.ox, Ana.oy), th = S.trk.thresh;
+    if (end - start >= 20) { Busy.prog(0, 'Video wird gelesen …'); await Ana.prefetch(start, end, tok); }
     let bg = null, bgGray = null, pts = [];
     if (useMotion) {
       Busy.prog(0, 'Hintergrund wird berechnet …');
       const bgm = await backgroundModel(tok, f => Busy.prog(f * 0.25), ex);
-      if (!bgm || tok.cancelled) { Busy.end(); return toast('Abgebrochen.'); }
+      if (!bgm || tok.cancelled) { Busy.end(); Ana.cache = null; return toast('Abgebrochen.'); }
       bg = bgm.bg; bgGray = gray(bg); pts = shiftPoints(bgGray, aw, ah, ex);
     }
     const shifts = [], res = {}, elong = [], corner = [], areas = [], miss = []; let prev = null, prevF = 0, vel = { x: 0, y: 0 }, lost = 0, missing = 0, total = 0, rr = 4;
-    const sp = S.trk.start && !useColor ? { x: S.trk.start.x * a, y: S.trk.start.y * a } : null;
+    const sp = S.trk.start && !useColor ? { x: (S.trk.start.x - Ana.ox) * a, y: (S.trk.start.y - Ana.oy) * a } : null;
     for (let f = start; f <= end; f++) {
       if (tok.cancelled) break;
       const img = await Ana.frame(f);
@@ -1241,7 +1407,7 @@ const Tracker = {
       if (b && useColor && (b.area < 3 || (areas.length >= 3 && b.area < 0.2 * median(areas)))) b = null;
       total++;
       if (b) {
-        const p = { x: (b.cx + 0.5) / a, y: (b.cy + 0.5) / a, auto: true, r: b.r / a, elong: b.elong, by: mode };
+        const p = { x: (b.cx + 0.5) / a + Ana.ox, y: (b.cy + 0.5) / a + Ana.oy, auto: true, r: b.r / a, elong: b.elong, by: mode };
         if (useMotion) p.th = thE;
         res[f] = p; elong.push(b.elong); rr = b.r; areas.push(b.area);
         const cur = { x: b.cx, y: b.cy };
@@ -1250,12 +1416,13 @@ const Tracker = {
       } else { missing++; miss.push(f); lost++; if (lost > 4) { prev = null; vel = { x: 0, y: 0 }; } }
       Busy.prog(0.25 + 0.75 * (f - start + 1) / (end - start + 1), `Bild ${f - start + 1} von ${end - start + 1}`);
     }
-    Busy.end();
-    if (tok.cancelled) return toast('Abgebrochen – es wurden keine Punkte übernommen.');
+    Busy.end(); Ana.cache = null;
+    if (tok.cancelled) { toast('Abgebrochen – es wurden keine Punkte übernommen.'); return null; }
     Hist.push();
     for (const k in S.points) { const f = +k; if (f < start || f > end) continue; if (S.trk.keepManual && !S.points[k].auto) continue; delete S.points[k]; }
     for (const k in res) { if (S.trk.keepManual && S.points[k] && !S.points[k].auto) continue; S.points[k] = res[k]; }
     S.trk.stats = { elong: elong.length ? median(elong) : null, missing, total, found: Object.keys(res).length, mode };
+    S.trk.weak = total > 0 && Object.keys(res).length < 0.6 * total;   // Automatik kommt schlecht zurecht → Farbe vorschlagen
     S.trk.missing = miss.filter(f => !S.points[f]);
     if (useMotion) {
       const spx = shakeFromShifts(shifts, a);
@@ -1265,9 +1432,11 @@ const Tracker = {
     S.strobo.stale = S.strobo.valid;
     // Schrittweite für ein lichtes Stroboskopbild vorschlagen
     const sug = Strobo.suggest(); S.sset.sug = sug;
+    if (isSimple() && !S.sset.manual) S.sset.coupled = false;   // einfache Ansicht: dichte Messpunkte, lichtes Stroboskopbild
     if (sug && !S.sset.manual) { S.sset.every = sug; if (S.sset.coupled) S.everyN = sug; }
+    if (isSimple()) autoAxes();
     App.refresh();
-    toast(`${Object.keys(res).length} Punkte gefunden` + (missing ? `, in ${missing} Bildern nichts erkannt` : '') + '. Bitte kontrollieren!'
+    if (!quiet) toast(`${Object.keys(res).length} Punkte gefunden` + (missing ? `, in ${missing} Bildern nichts erkannt` : '') + '. Bitte kontrollieren!'
       + (sug ? ` Vorschlag fürs Stroboskop: jedes ${sug}. Bild – du kannst das ändern.` : ''), 5000);
   }
 };
@@ -1276,7 +1445,7 @@ const Tracker = {
 async function quickQuality() {
   if (!Src.cur) return toast('Bitte zuerst ein Video laden.');
   const tok = Busy.start('Video wird geprüft …');
-  const { aw, ah, a } = Ana, ex = exclusionMap(aw, ah, a), { start, end } = S.range, K = Math.min(12, end - start + 1), list = [];
+  const { aw, ah, a } = Ana, ex = exclusionMap(aw, ah, a, Ana.ox, Ana.oy), { start, end } = S.range, K = Math.min(12, end - start + 1), list = [];
   for (let k = 0; k < K; k++) { list.push(await Ana.frame(Math.round(start + (end - start) * (K === 1 ? 0 : k / (K - 1))))); Busy.prog(k / K * .7); if (tok.cancelled) break; }
   if (!tok.cancelled && K >= 3) {
     const gref = gray(list[0]), pts = shiftPoints(gref, aw, ah, ex);
@@ -1291,6 +1460,7 @@ async function quickQuality() {
 }
 
 const Strobo = {
+  quiet: false,
   /** kleinste Schrittweite n, bei der aufeinanderfolgende Abbilder mindestens 1,2 Durchmesser auseinanderliegen */
   suggest() {
     const { start, end } = S.range, fr = Object.keys(S.points).map(Number).filter(f => f >= start && f <= end);
@@ -1308,7 +1478,7 @@ const Strobo = {
     }
     return nMax;
   },
-  async build() {
+  async build(quiet) {
     if (!Src.cur) return toast('Bitte zuerst ein Video laden.');
     const af = Data.stroboFrames(); if (!af.length) return toast('Erst Messpunkte erfassen (Schritt 5).');
     const W = S.W, H = S.H, tok = Busy.start('Stroboskopbild wird erzeugt …'), wc = Work.ctx;
@@ -1360,7 +1530,7 @@ const Strobo = {
     if (tok.cancelled) return toast('Abgebrochen.');
     IMG.stroboBg = bgC; IMG.stroboObj = objC;
     S.strobo.valid = true; S.strobo.stale = false; S.strobo.n = af.length; S.strobo.nStep = Data.stroboN(); S.layers.base = 'strobo';
-    App.refresh(); toast('Stroboskopbild erzeugt (' + af.length + ' Bilder).');
+    App.refresh(); if (!quiet) toast('Stroboskopbild erzeugt (' + af.length + ' Bilder).');
   }
 };
 
@@ -1554,7 +1724,27 @@ function fnRanges(c) {
     A: [-2 * span, 2 * span], k: [-10 / T, 10 / T], w: [0, Math.min(Math.PI / dmin, 60 / T)], phi: [-180, 180] };
 }
 const FnUI = {
+  cur: 'x',
+  /** einfache Ansicht: eine Karte, Funktionstyp als Auswahl, Regler mit Wert, Vorschlag der App */
+  buildSimple() {
+    const c = S.dim === 1 ? 'x' : this.cur, f = S.fn[c], { n } = fnNames(c), R = fnRanges(c);
+    let h = `<div class="fncard simple" data-fn="${c}">`;
+    if (S.dim === 2) h += `<div class="row"><label for="sFnCoord">Koordinate:</label><select id="sFnCoord"><option value="x"${c === 'x' ? ' selected' : ''}>x(t)</option><option value="y"${c === 'y' ? ' selected' : ''}>y(t)</option></select></div>`;
+    const opt = (v, t) => `<option value="${v}"${f.type === v ? ' selected' : ''}>${t}</option>`;
+    h += `<div class="row"><label for="sFnType"><b>${n}(t):</b></label><select id="sFnType" data-fnsel="${c}">${opt('none', 'Funktionstyp wählen …')}${opt('konst', 'konstant')}${opt('lin', 'linear')}${opt('quad', 'quadratisch')}<optgroup label="weitere">${opt('exp', 'exponentiell')}${opt('sin', 'Sinus')}</optgroup></select></div>`;
+    if (f.type !== 'none') {
+      const p = f.p[f.type]; h += `<div class="formula">${fnFormula(f.type, c)}</div>`;
+      for (const [k, sym, unit, dg] of fnParams(f.type, c)) {
+        let [lo, hi] = R[k]; const v = p[k], w = hi - lo; if (v < lo) lo = v - 0.2 * w; if (v > hi) hi = v + 0.2 * w;
+        h += `<div class="param"><label>${sym} = <b data-fnval="${c}.${k}" data-dg="${dg}">${fmt(v, dg)}</b> <span class="u">${unit}</span></label><input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 2000}" data-bind="fn.${c}.p.${f.type}.${k}" aria-label="${sym}"></div>`;
+      }
+    }
+    h += `<div class="btnrow"><button class="primary" data-fnsug="${c}" hidden>✨ Vorschlag der App</button><span class="r2"><span class="term" data-help="r2">R²</span> <span data-fnr2="${c}" data-short></span></span></div>`
+      + `<p class="muted small" data-fnmsg="${c}">${esc(S.fnMsg[c] || '')}</p><canvas class="fnchart" data-fnchart="${c}" aria-label="Diagramm ${n}(t)"></canvas></div>`;
+    $('#sFnCards').innerHTML = h;
+  },
   build() {
+    this.buildSimple();
     const coords = S.dim === 1 ? ['x'] : ['x', 'y']; let h = '';
     for (const c of coords) {
       const f = S.fn[c], { n } = fnNames(c), R = fnRanges(c);
@@ -1568,14 +1758,15 @@ const FnUI = {
           if (v < lo) lo = v - 0.2 * w; if (v > hi) hi = v + 0.2 * w;
           h += `<div class="param"><label>${sym} <span class="u">in ${unit}</span></label><input type="range" min="${lo}" max="${hi}" step="${(hi - lo) / 2000}" data-bind="fn.${c}.p.${f.type}.${k}"><input type="text" inputmode="decimal" data-bind="fn.${c}.p.${f.type}.${k}" data-digits="${dg}" style="width:5.5em"></div>`;
         }
-        h += `<div class="btnrow"><button class="primary" data-fnauto="${c}">⚙ Automatisch anpassen</button><span class="r2" data-fnr2="${c}"></span></div>`;
+        h += `<div class="btnrow"><button class="primary" data-fnauto="${c}">⚙ Automatisch anpassen</button><button data-fnsug="${c}" hidden>✨ Vorschlag der App</button><span class="r2" data-fnr2="${c}"></span></div>`
+          + `<p class="muted small" data-fnmsg="${c}">${esc(S.fnMsg[c] || '')}</p>`;
       } else h += '<p class="muted">Wähle oben einen Funktionstyp.</p>';
       h += `<canvas class="fnchart" data-fnchart="${c}" aria-label="Diagramm ${n}(t)"></canvas></div>`;
     }
     $('#fnCards').innerHTML = h; App.refresh();
   },
   setType(c, ty) {
-    const f = S.fn[c]; f.type = ty;
+    const f = S.fn[c]; f.type = ty; S.fnMsg[c] = '';
     if (ty !== 'none' && !f.p[ty]) { const { t, V } = fnSeries(c); f.p[ty] = fnInit(ty, t, V); }
     S.models.fn.on = true; this.build();
   },
@@ -1586,7 +1777,10 @@ const FnUI = {
     f.p[f.type] = r; this.build(); toast('Vorschlag übernommen – du kannst ihn mit den Reglern weiter anpassen.');
   },
   update() {
-    for (const el of $$('[data-fnr2]')) { const v = fnR2(el.dataset.fnr2); el.textContent = v == null ? '' : `R² = ${fmt(v, v > 0.999 && v < 1 ? 5 : 4)}`; }
+    for (const el of $$('[data-fnr2]')) { const v = fnR2(el.dataset.fnr2), t = v == null ? '' : fmt(v, v > 0.999 && v < 1 ? 5 : 4); el.textContent = el.dataset.short != null ? (t ? '= ' + t : '') : (t ? `R² = ${t}` : ''); }
+    for (const el of $$('[data-fnval]')) { const [c, k] = el.dataset.fnval.split('.'), f = S.fn[c], p = f.p[f.type]; if (p) el.textContent = fmt(p[k], +el.dataset.dg); }
+    for (const el of $$('[data-fnsug]')) el.hidden = !fnSugAllowed(el.dataset.fnsug);
+    for (const el of $$('[data-fnmsg]')) el.textContent = S.fnMsg[el.dataset.fnmsg] || '';
     const rows = Data.rows(), dpr = window.devicePixelRatio || 1;
     for (const cv of $$('canvas[data-fnchart]')) {
       const c = cv.dataset.fnchart, def = CHARTS.find(d => d.dim === S.dim && d.order === 0 && d.comp === (c === 'y' ? 1 : 0));
@@ -1678,8 +1872,9 @@ const Scene = {
     else if (IMG.frameN >= 0) ctx.drawImage(IMG.frame, 0, 0, W, H);
     if (!schema && L.dim > 0) { ctx.fillStyle = L.dimColor === 'light' ? `rgba(255,255,255,${L.dim})` : `rgba(0,0,0,${L.dim})`; ctx.fillRect(0, 0, W, H); }
     if (strobo) ctx.drawImage(IMG.stroboObj, 0, 0);
-    if (inter && !strobo && S.trk.preview && ColorPrev.update()) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(ColorPrev.ov, 0, 0, W, H); ctx.restore(); }
+    if (inter && !strobo && S.trk.preview && ColorPrev.update()) { ctx.save(); ctx.imageSmoothingEnabled = false; const r = Ana.rect || { x: 0, y: 0, w: W, h: H }; ctx.drawImage(ColorPrev.ov, r.x, r.y, r.w, r.h); ctx.restore(); }
     if (!schema && (L.masks || (inter && st === 3))) this.masks(ctx, u, inter && st === 3);
+    if (inter && st === 3) { const d = Input.draft && Input.draft.type === 'crop' ? rectFrom(Input.draft.pts) : Crop.draft; if (d) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(d.x, d.y + d.h, d.w, -d.h); ctx.fill('evenodd'); ctx.setLineDash([8 * u, 5 * u]); ctx.lineWidth = 2.5 * u; ctx.strokeStyle = '#E69F00'; ctx.strokeRect(d.x, d.y, d.w, d.h); ctx.restore(); } }
     if (L.grid) this.grid(ctx, u);
     if (L.coords || (inter && st === 4)) this.axes(ctx, u);
     if (L.scale || (inter && st === 4)) this.scale(ctx, u, inter && st === 4);
@@ -1709,7 +1904,8 @@ const Scene = {
       maskPath(ctx, m); ctx.fillStyle = 'rgba(110,110,110,.82)'; ctx.fill();
       if (edit) { ctx.setLineDash([6 * u, 4 * u]); ctx.lineWidth = 2 * u; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
     }
-    const d = Input.draft; if (d) {
+    const d = Input.draft; if (d && d.type === 'crop') return;
+    if (d) {
       const m = d.type === 'rect' ? rectFrom(d.pts) : { type: 'poly', pts: d.pts.map(p => [p.x, p.y]) };
       maskPath(ctx, m); ctx.fillStyle = 'rgba(110,110,110,.55)'; ctx.fill(); ctx.lineWidth = 2 * u; ctx.strokeStyle = '#E69F00'; ctx.stroke();
     }
@@ -1827,6 +2023,7 @@ const Scene = {
     if (st === 4) {
       const O = { x: S.coord.ox, y: S.coord.oy }, rh = rotHandlePos();
       this.handle(ctx, O, u, '#fff');
+      if (isSimple()) return;   // Drehgriff nur in der erweiterten Ansicht
       haloLine(ctx, [O, rh], '#E69F00', 1.5, u, [4, 3]);
       ctx.beginPath(); ctx.arc(rh.x, rh.y, 9 * u, 0, Math.PI * 2); ctx.fillStyle = '#E69F00'; ctx.fill(); ctx.lineWidth = 2 * u; ctx.strokeStyle = '#000'; ctx.stroke();
       label(ctx, '↻', rh.x, rh.y + u, u, { align: 'center', size: 13, color: '#000' });
@@ -1876,8 +2073,8 @@ function rotHandlePos() { const { ex } = Geo.axes(), L = 110 / View.k; return { 
 /** PNG der aktuellen Ansicht in voller (Arbeits-)Auflösung */
 function exportPNG() {
   if (!S.W) return toast('Bitte zuerst ein Video laden.');
-  const c = mkCanvas(S.W, S.H), x = c.getContext('2d'), u = Math.max(1, S.W / 1000);
-  Scene.draw(x, u, { interactive: false }); Scene.legend(x, u, 10 * u, 10 * u);
+  const r = S.crop || { x: 0, y: 0, w: S.W, h: S.H }, c = mkCanvas(r.w, r.h), x = c.getContext('2d'), u = Math.max(1, r.w / 1000);
+  x.translate(-r.x, -r.y); Scene.draw(x, u, { interactive: false }); x.setTransform(1, 0, 0, 1, 0, 0); Scene.legend(x, u, 10 * u, 10 * u);
   c.toBlob(b => { if (b) { download(b, (S.layers.base === 'strobo' && S.strobo.valid ? 'stroboskop' : 'videobild') + '.png'); toast('PNG gespeichert.'); } }, 'image/png');
 }
 
@@ -1891,7 +2088,12 @@ const R = {
     const ctx = this.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#1a1d23'; ctx.fillRect(0, 0, cv.width, cv.height);
     if (!S.W) return;
     ctx.setTransform(dpr * View.k, 0, 0, dpr * View.k, dpr * View.tx, dpr * View.ty);
+    const cr = S.crop, clip = cr && S.step !== 4;   // im Maßstab-Schritt ganzes Bild (der Meterstab kann außerhalb liegen)
+    if (clip) { ctx.save(); ctx.beginPath(); ctx.rect(cr.x, cr.y, cr.w, cr.h); ctx.clip(); }
     Scene.draw(ctx, 1 / View.k, { interactive: true });
+    if (clip) ctx.restore();
+    else if (cr) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.rect(0, 0, S.W, S.H); ctx.rect(cr.x, cr.y + cr.h, cr.w, -cr.h); ctx.fill('evenodd'); }
+    Hl.draw(ctx, 1 / View.k);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); Scene.legend(ctx, 1, 8, 8);
     Loupe.draw();
     const tag = $('#baseTag'); tag.hidden = false;
@@ -1901,7 +2103,10 @@ const R = {
 const View = {
   k: 1, tx: 0, ty: 0,
   size() { return { w: R.cv.clientWidth, h: R.cv.clientHeight }; },
-  fit() { if (!S.W) return; const { w, h } = this.size(); this.k = Math.min(w / S.W, h / S.H) * 0.98 || 1; this.tx = (w - S.W * this.k) / 2; this.ty = (h - S.H * this.k) / 2; R.req(); },
+  fit() {
+    if (!S.W) return; const { w, h } = this.size(), r = S.crop && S.step !== 4 ? S.crop : { x: 0, y: 0, w: S.W, h: S.H };
+    this.k = Math.min(w / r.w, h / r.h) * 0.98 || 1; this.tx = (w - r.w * this.k) / 2 - r.x * this.k; this.ty = (h - r.h * this.k) / 2 - r.y * this.k; R.req();
+  },
   toImg(sx, sy) { return { x: (sx - this.tx) / this.k, y: (sy - this.ty) / this.k }; },
   toScr(x, y) { return { x: x * this.k + this.tx, y: y * this.k + this.ty }; },
   zoomAt(sx, sy, f) { const p = this.toImg(sx, sy), { w, h } = this.size(), kmin = Math.min(w / (S.W || 1), h / (S.H || 1)) * 0.5; this.k = clamp(this.k * f, kmin, 40); this.tx = sx - p.x * this.k; this.ty = sy - p.y * this.k; R.req(); }
@@ -1927,7 +2132,7 @@ const Loupe = {
 const Hit = {
   list() {
     const L = [], st = S.step;
-    if (st === 4) L.push({ id: 's1', p: S.scale.p1 }, { id: 's2', p: S.scale.p2 }, { id: 'rot', p: rotHandlePos() }, { id: 'o', p: { x: S.coord.ox, y: S.coord.oy } });
+    if (st === 4) { L.push({ id: 's1', p: S.scale.p1 }, { id: 's2', p: S.scale.p2 }, { id: 'o', p: { x: S.coord.ox, y: S.coord.oy } }); if (!isSimple()) L.push({ id: 'rot', p: rotHandlePos() }); }
     if (st === 2 && S.edge.on) L.push({ id: 'e1', p: S.edge.p1 }, { id: 'e2', p: S.edge.p2 });
     if (st === 5) for (const k in S.points) L.push({ id: 'pt', f: +k, p: S.points[k] });
     return L;
@@ -1942,8 +2147,8 @@ const Hit = {
     switch (h.id) {
       case 's1': S.scale.p1 = { x, y }; S.scale.set = true; break;
       case 's2': S.scale.p2 = { x, y }; S.scale.set = true; break;
-      case 'o': S.coord.ox = x; S.coord.oy = y; S.coord.set = true; break;
-      case 'rot': { let a = Math.atan2(-(p.y - S.coord.oy), p.x - S.coord.ox) * 180 / Math.PI + (S.coord.flipX ? 180 : 0); a = ((a + 180) % 360 + 360) % 360 - 180; S.coord.ang = +a.toFixed(2); break; }
+      case 'o': S.coord.ox = x; S.coord.oy = y; S.coord.set = true; S.coord.userSet = true; break;
+      case 'rot': { S.coord.userSet = true; let a = Math.atan2(-(p.y - S.coord.oy), p.x - S.coord.ox) * 180 / Math.PI + (S.coord.flipX ? 180 : 0); a = ((a + 180) % 360 + 360) % 360 - 180; S.coord.ang = +a.toFixed(2); break; }
       case 'e1': S.edge.p1 = { x, y }; break;
       case 'e2': S.edge.p2 = { x, y }; break;
       case 'pt': S.points[h.f] = Object.assign({}, S.points[h.f], { x, y, auto: false }); break;
@@ -1985,7 +2190,7 @@ const Input = {
       return;
     }
     const tool = S.tool;
-    if (tool === 'rect' || tool === 'free') { this.mode = 'mask'; this.draft = { type: tool, pts: [ip] }; return; }
+    if (tool === 'rect' || tool === 'free' || tool === 'crop') { this.mode = 'mask'; this.draft = { type: tool, pts: [ip] }; return; }
     if (tool === 'point' || tool === 'pickStart' || tool === 'pickColor') {
       this.mode = 'tap';
       if (this.touch) this.lpT = setTimeout(() => { if (this.mode !== 'tap') return; this.mode = 'loupe'; const a = this.aim(this.last || p); this.cursor = View.toImg(a.x, a.y); Loupe.show(a, this.last || p); }, 280);
@@ -2013,7 +2218,7 @@ const Input = {
   hover(e) {
     if (!S.W || e.pointerType !== 'mouse') return;
     const p = this.pos(e), h = Hit.test(View.toImg(p.x, p.y), false), t = S.tool;
-    R.cv.style.cursor = h ? 'grab' : (t === 'point' || t === 'pickStart' || t === 'pickColor' || t === 'rect' || t === 'free') ? 'crosshair' : 'move';
+    R.cv.style.cursor = h ? 'grab' : (t === 'point' || t === 'pickStart' || t === 'pickColor' || t === 'rect' || t === 'free' || t === 'crop') ? 'crosshair' : 'move';
   },
   up(e) {
     if (!this.ptrs.has(e.pointerId)) return;
@@ -2025,6 +2230,7 @@ const Input = {
       case 'drag': if (!this.moved) { Hist.drop(); if (this.h.id === 'pt') Nav.go(this.h.f); } else { if (this.h.id === 'pt') S.strobo.stale = S.strobo.valid; App.refresh(); } break;
       case 'mask': {
         const d = this.draft; this.draft = null;
+        if (d.type === 'crop') { if (d.pts.length > 1) { const m = rectFrom(d.pts); if (m.w * View.k > 12 && m.h * View.k > 12) Crop.draft = { x: clamp(m.x, 0, S.W), y: clamp(m.y, 0, S.H), w: Math.min(m.w, S.W - m.x), h: Math.min(m.h, S.H - m.y) }; } App.refresh(); break; }
         if (d.type === 'rect' && d.pts.length > 1) { const m = rectFrom(d.pts); if (m.w * View.k > 6 && m.h * View.k > 6) { Hist.push(); S.masks.push(m); } }
         else if (d.type === 'free' && d.pts.length > 3) { Hist.push(); S.masks.push({ type: 'poly', pts: d.pts.map(q => [q.x, q.y]) }); }
         S.strobo.stale = S.strobo.valid; App.refresh(); break;
@@ -2073,6 +2279,332 @@ const Nav = {
     this.playing = false; $('#playBtn').textContent = '▶';
   }
 };
+
+/* ===================== 8b  VERSION 4: HERVORHEBEN, ZEITLEISTE, ZUSCHNITT, BAHN, VOLLAUTOMATIK ===================== */
+/** kurz pulsierende Kreise im Bild (gestufte Hilfe „Vormachen“) */
+const Hl = {
+  pts: [], until: 0,
+  show(pts, ms = 2600) { this.pts = pts; this.until = performance.now() + ms; const loop = () => { R.req(); if (performance.now() < this.until) requestAnimationFrame(loop); }; loop(); },
+  draw(ctx, u) {
+    const t = performance.now(); if (t > this.until || !this.pts.length) return;
+    const ph = (Math.sin(t / 160) + 1) / 2;
+    for (const p of this.pts) { ctx.beginPath(); ctx.arc(p.x, p.y, (16 + 10 * ph) * u, 0, Math.PI * 2); ctx.lineWidth = 5 * u; ctx.strokeStyle = 'rgba(230,159,0,.95)'; ctx.stroke(); ctx.lineWidth = 2 * u; ctx.strokeStyle = '#000'; ctx.stroke(); }
+  }
+};
+/** Zeitleiste mit zwei Griffen für das erste und letzte Bild */
+const Trim = {
+  act: 'A', drag: null,
+  init() {
+    for (const id of ['trimA', 'trimB']) {
+      const el = $('#' + id);
+      el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (er) { } this.act = id === 'trimA' ? 'A' : 'B'; this.drag = id; Hist.push(); this.move(e); });
+      el.addEventListener('pointermove', e => { if (this.drag === id) this.move(e); });
+      el.addEventListener('pointerup', () => { if (this.drag === id) { this.drag = null; this.thumbs(); App.refresh(); } });
+      el.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); this.act = id === 'trimA' ? 'A' : 'B'; this.nudge(e.key === 'ArrowLeft' ? -1 : 1); } });
+    }
+    $('#trimTrack').addEventListener('pointerdown', e => { if (e.target.classList.contains('trimh')) return; const f = this.frameAt(e.clientX); this.act = Math.abs(f - S.range.start) <= Math.abs(f - S.range.end) ? 'A' : 'B'; Hist.push(); this.set(f); this.thumbs(); });
+  },
+  frameAt(cx) { const r = $('#trimTrack').getBoundingClientRect(); return Math.round(clamp((cx - r.left - 15) / Math.max(1, r.width - 30), 0, 1) * Math.max(0, S.nFrames - 1)); },
+  move(e) { this.set(this.frameAt(e.clientX)); },
+  set(f) {
+    if (!S.nFrames) return;
+    if (this.act === 'A') { S.range.start = clamp(f, 0, S.range.end); } else { S.range.end = clamp(f, S.range.start, S.nFrames - 1); }
+    S.strobo.stale = S.strobo.valid; S.visited[3] = true; Nav.go(this.act === 'A' ? S.range.start : S.range.end); this.pos();
+  },
+  nudge(d) { Hist.push(); this.set((this.act === 'A' ? S.range.start : S.range.end) + d); this.thumbs(); App.refresh(); },
+  pos() {
+    const n = Math.max(1, S.nFrames - 1), a = S.range.start / n * 100, b = S.range.end / n * 100, tr = $('#trimTrack');
+    if (!tr) return; const w = tr.clientWidth || 200, px = v => 15 + (w - 30) * v / 100;
+    $('#trimA').style.left = px(a) + 'px'; $('#trimB').style.left = px(b) + 'px';
+    $('#trimSel').style.left = px(a) + 'px'; $('#trimSel').style.width = Math.max(0, px(b) - px(a)) + 'px';
+    $('#trimA').classList.toggle('act', this.act === 'A'); $('#trimB').classList.toggle('act', this.act === 'B');
+    for (const [id, v, lab] of [['trimA', S.range.start, 'Erstes Bild'], ['trimB', S.range.end, 'Letztes Bild']]) { const el = $('#' + id); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-label', `${lab}: ${v}`); }
+    $('#trimTxt').textContent = S.nFrames ? `Bild ${S.range.start} bis ${S.range.end} · ${fmt((S.range.end - S.range.start) * Data.dt(), 2)} s` + (S.crop ? ' · Ausschnitt gewählt' : '') : '';
+  },
+  async thumbs() {
+    if (!Src.cur) return;
+    for (const [id, f] of [['trimThumbA', S.range.start], ['trimThumbB', S.range.end]]) { const c = $('#' + id); await Src.cur.draw(f, c.getContext('2d'), c.width, c.height, S.crop); }
+    IMG.frameN = -1; Nav.go(S.cur);
+  }
+};
+/** räumlicher Ausschnitt (nur eine Sicht: Koordinaten und Maßstab bleiben gültig) */
+const Crop = {
+  draft: null,
+  button() { if (S.tool === 'crop' && this.draft) return this.apply(); if (S.tool === 'crop') { setTool('pan'); this.draft = null; return App.refresh(); } this.draft = null; setTool('crop'); Nav.go(S.cur); note('Zieh im Bild ein Rechteck um den Bereich der Bewegung.'); App.refresh(); },
+  apply(r) {
+    const d = r || this.draft; if (!d) return; Hist.push();
+    S.crop = { x: Math.round(d.x), y: Math.round(d.y), w: Math.round(d.w), h: Math.round(d.h) }; this.draft = null; setTool('pan');
+    Ana.setup(); ColorPrev.key = ''; View.fit(); Trim.thumbs(); App.refresh();
+  },
+  clear() { if (!S.crop) return; Hist.push(); S.crop = null; this.draft = null; Ana.setup(); ColorPrev.key = ''; View.fit(); Trim.thumbs(); App.refresh(); }
+};
+/** Bahn untersuchen: liegt sie auf einer Geraden (1D)? Richtung der Bewegung? */
+function bahnAnalyse() {
+  const af = Object.keys(S.points).map(Number).filter(f => f >= S.range.start && f <= S.range.end).sort((a, b) => a - b), P = af.map(f => S.points[f]);
+  if (P.length < 3) return null;
+  const mx = P.reduce((a, p) => a + p.x, 0) / P.length, my = P.reduce((a, p) => a + p.y, 0) / P.length;
+  let cxx = 0, cyy = 0, cxy = 0; for (const p of P) { cxx += (p.x - mx) ** 2; cyy += (p.y - my) ** 2; cxy += (p.x - mx) * (p.y - my); }
+  const th = 0.5 * Math.atan2(2 * cxy, cxx - cyy), dx = Math.cos(th), dy = Math.sin(th);
+  const sv = P.map(p => (p.x - mx) * dx + (p.y - my) * dy), ev = P.map(p => -(p.x - mx) * dy + (p.y - my) * dx);
+  const L = Math.max(...sv) - Math.min(...sv), rms = Math.sqrt(ev.reduce((a, e) => a + e * e, 0) / ev.length), rel = L > 0 ? rms / L : 1;
+  const first = P[0], last = P[P.length - 1], sg = Math.sign((last.x - first.x) * dx + (last.y - first.y) * dy) || 1;
+  const ang1 = Math.atan2(-(dy * sg), dx * sg) * 180 / Math.PI;
+  return { dim: rel < 0.03 ? 1 : 2, rel, ang1: +ang1.toFixed(1), flipX: last.x < first.x, first, n: P.length, L };
+}
+/** Ursprung am ersten Messpunkt, Achse entlang der Bewegung – solange nicht von Hand verändert */
+function autoAxes(force) {
+  const b = bahnAnalyse(); if (!b) return null; S.dimSug = { dim: b.dim, rel: b.rel };
+  if (S.coord.userSet && !force) return b;
+  if (S.dimAuto) setDim(b.dim, true);
+  S.coord.ox = b.first.x; S.coord.oy = b.first.y;
+  if (S.dim === 1) { S.coord.ang = b.ang1; S.coord.flipX = false; S.coord.flipY = false; } else { S.coord.ang = 0; S.coord.flipX = b.flipX; S.coord.flipY = false; }
+  S.coord.set = true; return b;
+}
+function setDim(v, auto) {
+  if (S.dim === v) return; S.dim = v; if (v === 1) S.layers.proj = false;
+  buildModelUI(); if (S.step === 7) FnUI.build(); if (S.step === 8) Charts.build();
+  if (!auto) note(v === 1 ? 'Eindimensional: eine Achse s, Diagramme t-s, t-v, t-a.' : 'Zweidimensional: x- und y-Achse.');
+}
+
+/* ---------- Vollautomatik: wann und wo findet die Bewegung statt? ---------- */
+const AutoDetect = {
+  LW: 192,
+  /** alle Bilder in niedriger Auflösung lesen (Video: beim Abspielen mitlesen, fehlende Bilder einzeln) */
+  async readAll(tok) {
+    const N = S.nFrames, LW = this.LW, LH = Math.max(1, Math.round(S.H * LW / S.W)), c = mkCanvas(LW, LH), x = c.getContext('2d', { willReadFrequently: true });
+    const frames = new Array(N), means = new Float32Array(N);
+    const store = n => { const d = x.getImageData(0, 0, LW, LH).data, o = new Uint16Array(LW * LH); let sm = 0;
+      for (let i = 0, j = 0; i < o.length; i++, j += 4) { const r = d[j], g = d[j + 1], b = d[j + 2]; o[i] = ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3); sm += 0.299 * r + 0.587 * g + 0.114 * b; }
+      frames[n] = o; means[n] = sm / o.length; };
+    store.has = n => !!frames[n];
+    let played = 0;
+    if (Src.cur.type === 'video' && hasRVFC) {
+      played = await this.readByPlayback(x, LW, LH, store, tok, 1);
+      // fehlen viele Bilder (langsames Gerät), zweiter Durchgang mit halber Geschwindigkeit
+      if (!tok.cancelled && frames.filter(Boolean).length < 0.7 * N) played += await this.readByPlayback(x, LW, LH, store, tok, 0.5);
+    }
+    const have = () => frames.filter(Boolean).length;
+    // bis zu 30 % Lücken sind erlaubt (die Bahnsuche überbrückt sie); sonst einzeln nachlesen
+    for (let n = 0; n < N && (have() < 0.7 * N || Src.cur.type !== 'video' || !hasRVFC); n++) {
+      if (tok.cancelled) return null;
+      if (!frames[n]) { await Src.cur.draw(n, x, LW, LH); store(n); }
+      if (n % 8 === 0) { Busy.prog(0.15 + 0.4 * n / N, `Video wird durchsucht … Bild ${n + 1} von ${N}`); await sleep0(); }
+    }
+    IMG.frameN = -1;
+    return { frames, means, LW, LH, N, played };
+  },
+  readByPlayback(x, LW, LH, store, tok, rate = 1) {
+    return Lock.run(() => new Promise(res => {
+      const v = Src.cur.v; let done = false, got = 0; const stored = n => store.has && store.has(n);
+      const fin = () => { if (done) return; done = true; try { v.pause(); } catch (e) { } v.playbackRate = 1; res(got); };
+      const cb = (now, meta) => {
+        if (done) return; const n = Math.round(meta.mediaTime * S.fps);
+        if (n >= 0 && n < S.nFrames && !stored(n)) { x.drawImage(v, 0, 0, LW, LH); store(n); got++; }
+        Busy.prog(0.15 * Math.min(1, meta.mediaTime / v.duration), 'Video wird abgespielt und gelesen …');
+        if (tok.cancelled || v.ended) return fin(); v.requestVideoFrameCallback(cb);
+      };
+      v.addEventListener('ended', fin, { once: true }); v.muted = true;
+      seekVideo(v, 0).then(() => { v.playbackRate = rate; v.requestVideoFrameCallback(cb); const p = v.play(); if (p && p.catch) p.catch(fin); });
+      setTimeout(fin, (v.duration / rate + 6) * 1000);
+    }));
+  },
+  /** Ränder prüfen: Passen die ersten/letzten Punkte (volle Auflösung) zur Bahn der übrigen? Sonst abschneiden (z. B. Rollen vor dem Abwurf, Aufprall) */
+  trimEnds(res) {
+    const fr = () => Object.keys(S.points).map(Number).filter(f => f >= S.range.start && f <= S.range.end).sort((a, b) => a - b);
+    // Bahn aus dem mittleren Teil (60 %) – Randpunkte ziehen sie so nicht zu sich heran
+    const fitOut = (F, k) => { const a0 = Math.floor(F.length * 0.2), use = F.slice(a0, Math.max(a0 + 5, Math.ceil(F.length * 0.8))), t = use, one = t.map(() => 1), t2 = t.map(v => v * v), cx = lsq([one, t, t2], use.map(f => S.points[f].x)), cy = lsq([one, t, t2], use.map(f => S.points[f].y));
+      if (!cx || !cy) return null; const rms = Math.sqrt((cx.sse + cy.sse) / use.length), p = S.points[k]; return { d: Math.hypot(p.x - (cx.c[0] + cx.c[1] * k + cx.c[2] * k * k), p.y - (cy.c[0] + cy.c[1] * k + cy.c[2] * k * k)), rms }; };
+    let cut = 0;
+    for (const end of ['start', 'end']) for (let i = 0; i < 6; i++) {
+      const F = fr(); if (F.length < 10) break; const k = end === 'start' ? F[0] : F[F.length - 1], r = fitOut(F, k); if (!r || r.d <= Math.max(3 * r.rms, 2.5)) break;
+      delete S.points[k]; cut++; if (end === 'start') S.range.start = fr()[0]; else { const G = fr(); S.range.end = G[G.length - 1]; }
+    }
+    res.cut = cut; return cut;
+  },
+  /** Kandidaten je Bild: kompakte, bewegte Flächen (Differenz zum zeitlichen Median, Helligkeit normiert) */
+  analyze(D) {
+    const { frames, means, LW, LH, N } = D, P = LW * LH;
+    const mMed = median([...means].filter(m => m > 0)) || 1, rel = Array.from(means, m => m > 0 ? m / mMed : 1), avail = []; for (let n = 0; n < N; n++) if (frames[n]) avail.push(n);
+    const sd = Math.sqrt(rel.reduce((a, r) => a + (r - 1) ** 2, 0) / N);
+    let alt = 0, cnt = 0; for (let i = 1; i < N - 1; i++) if (frames[i - 1] && frames[i] && frames[i + 1]) { cnt++; if ((rel[i] - rel[i - 1]) * (rel[i + 1] - rel[i]) < 0) alt++; }
+    const flicker = sd > 0.015 && alt > 0.35 * Math.max(1, cnt);
+    const unpack = (o, out, k) => { for (let i = 0; i < P; i++) { const v = o[i]; out[k + i * 3] = ((v >> 11) & 31) * 8.226; out[k + i * 3 + 1] = ((v >> 5) & 63) * 4.048; out[k + i * 3 + 2] = (v & 31) * 8.226; } };
+    const K = Math.min(31, avail.length), idx = Array.from({ length: K }, (_, k) => avail[Math.round(k * (avail.length - 1) / Math.max(1, K - 1))]);
+    const smp = idx.map(n => { const a = new Float32Array(P * 3); unpack(frames[n], a, 0); const sc = 1 / rel[n]; for (let i = 0; i < a.length; i++) a[i] *= sc; return a; });
+    const bg = new Float32Array(P * 3), buf = new Float32Array(K);
+    for (let i = 0; i < P * 3; i++) { for (let k = 0; k < K; k++) { const v = smp[k][i]; let j = k - 1; while (j >= 0 && buf[j] > v) { buf[j + 1] = buf[j]; j--; } buf[j + 1] = v; } bg[i] = buf[K >> 1]; }
+    const cand = new Array(N), cur = new Float32Array(P * 3), d = new Uint8Array(P), bin = new Uint8Array(P), d2 = new Uint8Array(P), lab = new Int32Array(P); let busyFrames = 0;
+    for (let n = 0; n < N; n++) {
+      if (!frames[n]) { cand[n] = []; continue; }
+      unpack(frames[n], cur, 0); const sc = 1 / rel[n];
+      for (let i = 0; i < P; i++) { const j = i * 3, a = Math.abs(cur[j] * sc - bg[j]), b = Math.abs(cur[j + 1] * sc - bg[j + 1]), c = Math.abs(cur[j + 2] * sc - bg[j + 2]); d[i] = Math.min(255, Math.max(a, b, c)); }
+      const th = Math.max(30, 4 * quantile(Array.from({ length: 400 }, (_, k) => d[(k * 9973) % P]), 0.5));
+      // nur, was sich auch gegenüber Bildern davor/danach ändert (entfernt Geisterbilder und Stillstand)
+      // doppelter Bildvergleich je Abstand k: Pixel muss sich vom Bild k davor UND k danach unterscheiden
+      const nbOf = (m, dir) => { for (let j = 0; j < 3; j++, m += dir) if (m >= 0 && m < N && frames[m]) return m; return -1; };
+      const pairs = [6, 24].map(k => [nbOf(n - k, -1), nbOf(n + k, 1)].filter(m => m >= 0)).filter(q => q.length), o = frames[n];
+      for (let i = 0; i < P; i++) {
+        if (d[i] <= th) continue; const v = o[i], r0 = ((v >> 11) & 31) * 8.226 * sc, g0 = ((v >> 5) & 63) * 4.048 * sc, b0 = (v & 31) * 8.226 * sc; let mk = 0;
+        for (const pr of pairs) { let mn = 1e9; for (const m of pr) { const w = frames[m][i], s2 = 1 / rel[m], dd = Math.max(Math.abs(r0 - ((w >> 11) & 31) * 8.226 * s2), Math.abs(g0 - ((w >> 5) & 63) * 4.048 * s2), Math.abs(b0 - (w & 31) * 8.226 * s2)); if (dd < mn) mn = dd; } if (mn > mk) mk = mn; }
+        if (mk < d[i]) d[i] = Math.min(255, mk);
+      }
+      // nah beieinanderliegende Teile (z. B. Räder und Karosserie) zu einer Fläche verbinden: Maske um 1 Pixel erweitern
+      for (let i = 0; i < P; i++) bin[i] = d[i] > th ? 1 : 0;
+      for (let i = 0; i < P; i++) { if (bin[i]) { d2[i] = 1; continue; } const x = i % LW; d2[i] = (x > 0 && bin[i - 1]) || (x < LW - 1 && bin[i + 1]) || (i >= LW && bin[i - LW]) || (i < P - LW && bin[i + LW]) ? 1 : 0; }
+      lab.fill(0); let comps = [], on = 0, id = 0;
+      for (let i = 0; i < P; i++) {
+        if (!d2[i]) continue; on++; if (lab[i]) continue; id++; const st = [i]; lab[i] = id; let area = 0, sx = 0, sy = 0, x0 = LW, x1 = 0, y0 = LH, y1 = 0;
+        while (st.length) { const q = st.pop(), qx = q % LW, qy = (q / LW) | 0; area++; sx += qx; sy += qy; if (qx < x0) x0 = qx; if (qx > x1) x1 = qx; if (qy < y0) y0 = qy; if (qy > y1) y1 = qy;
+          for (const nb of [q - 1, q + 1, q - LW, q + LW]) { if (nb < 0 || nb >= P || lab[nb] || !d2[nb]) continue; if ((nb === q - 1 && qx === 0) || (nb === q + 1 && qx === LW - 1)) continue; lab[nb] = id; st.push(nb); } }
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+        if (area >= 2 && area <= 0.02 * P && Math.max(bw / bh, bh / bw) <= 3.5 && area / (bw * bh) >= 0.3) comps.push({ n, x: sx / area + 0.5, y: sy / area + 0.5, a: area, dm: 2 * Math.sqrt(area / Math.PI) });
+      }
+      if (on > 0.3 * P) busyFrames++;
+      comps.sort((p, q) => q.a - p.a); cand[n] = comps.slice(0, 6);
+    }
+    return { cand, flicker, unruhig: busyFrames > 0.3 * avail.length, LW, LH, N };
+  },
+  /** Folge suchen, die sich am besten durch glatte Bahnen x(t), y(t) (höchstens quadratisch) beschreiben lässt (RANSAC) */
+  fitTrack(A) {
+    const { N } = A;
+    // stillstehende Flächen weglassen (an derselben Stelle 8 Bilder vorher und nachher)
+    const near = (n, c) => n >= 0 && n < N && A.cand[n].some(q => Math.hypot(q.x - c.x, q.y - c.y) < 0.6 + 0.15 * c.dm);
+    const cand = A.cand.map((L, n) => L.filter(c => !(near(n - 8, c) && near(n + 8, c))));
+    const F = []; for (let n = 0; n < N; n++) if (cand[n].length) F.push(n);
+    if (F.length < 6) return { ok: false, why: 'kaum' };
+    const R = rng(4242), quadThrough = (p) => { const t = p.map(q => q.n), L = (k, tt) => { const [i, j] = [0, 1, 2].filter(m => m !== k); return (tt - t[i]) * (tt - t[j]) / ((t[k] - t[i]) * (t[k] - t[j])); }; return tt => ({ x: p.reduce((a, q, k) => a + q.x * L(k, tt), 0), y: p.reduce((a, q, k) => a + q.y * L(k, tt), 0) }); };
+    const collect = (f, dm, aMed) => { const tol = 1.2 + 0.15 * dm, inl = []; let err = 0;
+      for (const n of F) { const pr = f(n); let best = null, bd = tol; for (const c of cand[n]) { if (aMed && (c.a > 3.5 * aMed || c.a < aMed / 3.5)) continue; const dd = Math.hypot(c.x - pr.x, c.y - pr.y); if (dd < bd) { bd = dd; best = c; } } if (best) { inl.push(best); err += bd; } }
+      return { inl, err };
+    };
+    const lsqFit = inl => { const t = inl.map(q => q.n), one = t.map(() => 1), t2 = t.map(v => v * v), cx = lsq([one, t, t2], inl.map(q => q.x)), cy = lsq([one, t, t2], inl.map(q => q.y)); if (!cx || !cy) return null; return { f: tt => ({ x: cx.c[0] + cx.c[1] * tt + cx.c[2] * tt * tt, y: cy.c[0] + cy.c[1] * tt + cy.c[2] * tt * tt }), cx: cx.c, cy: cy.c }; };
+    let best = null; const models = [];
+    for (let it = 0; it < 900; it++) {
+      const fr = [F[(R() * F.length) | 0], F[(R() * F.length) | 0], F[(R() * F.length) | 0]].sort((a, b) => a - b);
+      if (fr[0] === fr[1] || fr[1] === fr[2] || fr[2] - fr[0] < 4) continue;
+      const pts = fr.map(n => cand[n][(R() * cand[n].length) | 0]), aMed = median(pts.map(q => q.a));
+      if (Math.max(...pts.map(q => q.a)) > 4 * Math.min(...pts.map(q => q.a))) continue;
+      const r = collect(quadThrough(pts), median(pts.map(q => q.dm)), aMed);
+      if (r.inl.length < 6) continue;
+      const m = { inl: r.inl, err: r.err, aMed }; models.push(m);
+      if (!best || m.inl.length > best.inl.length || (m.inl.length === best.inl.length && m.err < best.err)) best = m;
+    }
+    if (!best) return { ok: false, why: 'kaum' };
+    let fit = null;
+    for (let k = 0; k < 3; k++) { fit = lsqFit(best.inl); if (!fit) break; const r = collect(fit.f, median(best.inl.map(q => q.dm)), median(best.inl.map(q => q.a))); if (r.inl.length < 6) break; best = { inl: r.inl, err: r.err, aMed: best.aMed }; }
+    if (!fit) return { ok: false, why: 'kaum' };
+    // zweitbeste, weitgehend andere Bahn?
+    // zweite Bahn nur, wenn sie räumlich deutlich woanders verläuft (nicht z. B. Räder und Karosserie desselben Wagens)
+    const dmB = median(best.inl.map(q => q.dm)), onBest = q => Math.hypot(q.x - fit.f(q.n).x, q.y - fit.f(q.n).y) < Math.max(3, 3 * dmB);
+    let second = 0; for (const m of models) { const ov = m.inl.filter(onBest).length; if (ov < 0.3 * m.inl.length) second = Math.max(second, m.inl.length); }
+    // zusammenhängendes Stück (Lücken bis 3 Bilder), ohne Stillstand an den Enden
+    const inl = best.inl.slice().sort((a, b) => a.n - b.n), segs = []; let cur = [inl[0]];
+    for (let i = 1; i < inl.length; i++) { if (inl[i].n - inl[i - 1].n > 4) { segs.push(cur); cur = []; } cur.push(inl[i]); } segs.push(cur);
+    let seg = segs.reduce((a, b) => b.length > a.length ? b : a);
+    const speed = q => { const t = q.n; return Math.hypot(fit.cx[1] + 2 * fit.cx[2] * t, fit.cy[1] + 2 * fit.cy[2] * t); };
+    while (seg.length > 6 && speed(seg[seg.length - 1]) < 0.15) seg = seg.slice(0, -1);
+    while (seg.length > 6 && speed(seg[0]) < 0.15) seg = seg.slice(1);
+    // Bahn aus dem mittleren Teil bestimmen und nur so weit verlängern, wie sie eng passt (trennt z. B. Rollen und Flug)
+    if (seg.length >= 10) {
+      const a0 = Math.floor(seg.length * 0.25), a1 = Math.ceil(seg.length * 0.75), cf = lsqFit(seg.slice(a0, a1));
+      if (cf) {
+        const res = q => Math.hypot(q.x - cf.f(q.n).x, q.y - cf.f(q.n).y), core = seg.slice(a0, a1), rms = Math.sqrt(core.reduce((a, q) => a + res(q) ** 2, 0) / core.length);
+        const tolT = Math.max(1.0, 2.5 * rms); let i0 = a0, i1 = a1 - 1;
+        while (i0 > 0 && res(seg[i0 - 1]) < tolT) i0--; while (i1 < seg.length - 1 && res(seg[i1 + 1]) < tolT) i1++;
+        seg = seg.slice(i0, i1 + 1);
+      }
+    }
+    if (seg.length < 6) return { ok: false, why: 'kaum' };
+    const sf = lsqFit(seg) || fit;
+    // bremst die Bahn bis zum Stillstand ab? Dann bis zum vorhergesagten Stillstand verlängern (die letzten, sehr langsamen Bilder sind kaum zu sehen)
+    const sp = t => Math.hypot(sf.cx[1] + 2 * sf.cx[2] * t, sf.cy[1] + 2 * sf.cy[2] * t), ln = seg[seg.length - 1].n; let extEnd = ln;
+    if (sp(ln) < 0.8 * sp(seg[0].n)) for (let t = ln + 1; t <= Math.min(N - 1, ln + 40); t++) { if (sp(t) > sp(t - 1)) break; extEnd = t; }
+    // ebenso am Anfang: Start aus der Ruhe (z. B. Fallen) – zurück bis zum vorhergesagten Ruhepunkt
+    const fn0 = seg[0].n; let extStart = fn0;
+    if (sp(fn0) < 0.8 * sp(ln)) for (let t = fn0 - 1; t >= Math.max(0, fn0 - 40); t--) { if (sp(t) > sp(t + 1)) break; extStart = t; }
+    return { ok: true, seg, count: seg.length, second, best: best.inl.length, f: sf.f, extEnd, extStart };
+  },
+  async run() {
+    if (!Src.cur) return toast('Bitte zuerst ein Video laden.');
+    if (this.running) return; this.running = true; this.last = null;
+    try { const r = await this.runInner(); this.last = r || this.res || null; return r; } finally { this.running = false; }
+  },
+  async runInner() {
+    const tok = Busy.start('⚡ Die App sucht die Bewegung …'), t0 = performance.now();
+    let D = null, A = null, T = null;
+    try {
+      D = await this.readAll(tok); if (!D) { Busy.end(); return toast('Abgebrochen.'); }
+      Busy.prog(0.6, 'Bewegte Flächen werden gesucht …'); await sleep0();
+      A = this.analyze(D); Busy.prog(0.7, 'Bahn wird gesucht …'); await sleep0();
+      T = this.fitTrack(A);
+    } finally { Busy.end(); }
+    const res = { t: (performance.now() - t0) / 1000, flicker: A.flicker, played: D.played };
+    this.res = res;
+    const unsicher = why => { res.ok = false; res.why = why; openModal(`<h2 style="margin-top:0">Die App ist sich nicht sicher</h2><p>${why}</p><p>Lege Start und Ende bitte selbst fest (Griffe der Zeitleiste) und erfasse die Punkte dann im Schritt „Messpunkte“ – automatisch oder von Hand.</p>`); return res; };
+    if (A.unruhig) return unsicher('Das Bild ist zu unruhig: Die Kamera wackelt stark oder das Licht schwankt sehr.');
+    if (!T.ok) return unsicher('Die App hat kaum eine passende Bewegung gefunden.');
+    if (T.second >= 0.8 * T.count) return unsicher('Es gibt mehrere Bewegungen, die ähnlich gut passen. Die App weiß nicht, welche du meinst.');
+    // Zeitraum und Ausschnitt übernehmen
+    const f = S.W / D.LW, seg = T.seg, first = Math.max(0, Math.min(seg[0].n - 1, T.extStart)), last = Math.min(S.nFrames - 1, Math.max(seg[seg.length - 1].n + 1, T.extEnd));
+    const dm = median(seg.map(q => q.dm)) * f, mg = Math.max(2 * dm, 0.04 * S.W);
+    const ext = []; for (let t = seg[seg.length - 1].n + 1; t <= T.extEnd; t++) ext.push(T.f(t)); for (let t = T.extStart; t < seg[0].n; t++) ext.push(T.f(t)); const all = seg.concat(ext);
+    let x0 = Math.min(...all.map(q => q.x)) * f - mg, x1 = Math.max(...all.map(q => q.x)) * f + mg, y0 = Math.min(...all.map(q => q.y)) * f - mg, y1 = Math.max(...all.map(q => q.y)) * f + mg;
+    if (x1 - x0 < 4 * dm) { const c = (x0 + x1) / 2; x0 = c - 2 * dm; x1 = c + 2 * dm; } if (y1 - y0 < 4 * dm) { const c = (y0 + y1) / 2; y0 = c - 2 * dm; y1 = c + 2 * dm; }
+    x0 = clamp(x0, 0, S.W); y0 = clamp(y0, 0, S.H); x1 = clamp(x1, 0, S.W); y1 = clamp(y1, 0, S.H);
+    Hist.push(); S.range = { start: first, end: last }; S.visited[3] = true;
+    S.crop = { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) }; Ana.setup(); ColorPrev.key = '';
+    // Farbe gut erkennbar? Dann „Farbe + Bewegung“
+    try {
+      const mid = seg[seg.length >> 1], im = await Ana.frame(mid.n), px = (mid.x * f - Ana.ox) * Ana.a, py = (mid.y * f - Ana.oy) * Ana.a;
+      const c = sampleColor(im, px, py, Math.max(1.5, Math.min(4, dm * Ana.a * 0.25)));
+      if (c && Math.hypot(c.a, c.b) > 25) { const st = colorStats(colorMap(im, c, S.trk.tol, exclusionMap(Ana.aw, Ana.ah, Ana.a, Ana.ox, Ana.oy)), Ana.aw, Ana.ah); if (st.ok) { S.trk.color = c; S.trk.colorOk = true; S.trk.mode = 'both'; } else S.trk.mode = 'motion'; }
+      else S.trk.mode = 'motion';
+    } catch (e) { S.trk.mode = 'motion'; }
+    const tr = await Tracker.run(true);
+    res.trackT = (performance.now() - t0) / 1000;
+    this.trimEnds(res);
+    S.coord.userSet = false; S.dimAuto = true; const b = autoAxes(true);
+    View.fit(); Trim.thumbs(); App.refresh();
+    const n = Data.rows().length;
+    Object.assign(res, { ok: true, first: S.range.start, last: S.range.end, crop: Object.assign({}, S.crop), dim: S.dim, ang: S.coord.ang, flipX: S.coord.flipX, n, mode: S.trk.mode, rel: b && b.rel });
+    const dur = fmt((S.range.end - S.range.start) * Data.dt(), 2);
+    openModal(`<h2 style="margin-top:0">Das hat die App erkannt</h2>
+      <ul class="sum"><li>Bewegung von <b>Bild ${S.range.start} bis ${S.range.end}</b> (${dur} s)</li>
+      <li>${S.dim === 1 ? 'Gerade Linie → <b>1D</b>' : 'Gekrümmte Bahn → <b>2D</b>'}</li>
+      <li><b>${n} Messpunkte</b>${S.trk.mode === 'both' ? ' (über Farbe und Bewegung)' : ''}</li>
+      ${A.flicker ? '<li>⚠ Das Licht flackert – die App hat die Helligkeit ausgeglichen.</li>' : ''}</ul>
+      <p><b>Prüfe die Punkte!</b> Den Maßstab setzt du gleich selbst.</p>
+      <div class="btnrow"><button class="primary" id="autoOk">✔ Passt</button><button id="autoEdit">Selbst anpassen</button></div>`);
+    $('#modal .inner .btnrow:last-child').remove();   // eigene Knöpfe statt „Schließen“
+    return res;
+  }
+};
+/* ---------- Modellvorschlag: einfachster Funktionstyp, der gut passt (BIC) ---------- */
+function fnSuggest(c) {
+  const { t, V } = fnSeries(c), n = V.length; if (n < 4) return null;
+  const types = ['konst', 'lin', 'quad'].concat(n >= 10 ? ['exp', 'sin'] : []), all = [];
+  for (const ty of types) {
+    const p = fnFit(ty, t, V); if (!p) continue;
+    const P = t.map(tt => fnEval(ty, p, tt)), sse = V.reduce((a, v, i) => a + (v - P[i]) ** 2, 0), k = fnParams(ty, c).length;
+    all.push({ ty, p, r2: r2Of(V, P), bic: n * Math.log(Math.max(sse / n, 1e-14)) + k * Math.log(n) });
+  }
+  const simple = all.filter(r => ['konst', 'lin', 'quad'].includes(r.ty)); if (!simple.length) return null;
+  const bS = simple.reduce((a, b) => b.bic < a.bic ? b : a);
+  const ext = all.filter(r => ['exp', 'sin'].includes(r.ty) && r.bic < bS.bic - 10);
+  let best = ext.length ? ext.reduce((a, b) => b.bic < a.bic ? b : a) : bS;
+  // der einfachste Typ gewinnt, solange ein komplizierterer nicht deutlich besser ist (BIC-Unterschied über 6)
+  if (!ext.length) for (const ty of ['konst', 'lin', 'quad']) { const r = simple.find(q => q.ty === ty); if (r && r.bic <= bS.bic + 6) { best = r; break; } }
+  const order = ['konst', 'lin', 'quad', 'exp', 'sin'], simpler = all.filter(r => order.indexOf(r.ty) < order.indexOf(best.ty) && order.indexOf(r.ty) <= 2).sort((a, b) => order.indexOf(b.ty) - order.indexOf(a.ty))[0];
+  return { best, simpler, all };
+}
+function fnSugAllowed(c) { const m = CFG.mv || Pref.get('modellvorschlag', 'nach-versuch'); if (m === 'aus') return false; if (m === 'sofort') return true; return !!S.fnTried[c] && S.fn[c].type !== 'none'; }
+function fnApplySuggestion(c) {
+  const r = fnSuggest(c); if (!r) return toast('Für einen Vorschlag braucht die App mindestens 4 Messpunkte.');
+  S.fn[c].type = r.best.ty; S.fn[c].p[r.best.ty] = r.best.p; S.models.fn.on = true;
+  const nm = fnNames(c).n;
+  S.fnMsg[c] = `Vorschlag der App für ${nm}(t): ${FN_LABEL[r.best.ty]} passt am besten (R² = ${fmt(r.best.r2, r.best.r2 > 0.999 ? 5 : 3)})` + (r.simpler ? `, ${FN_LABEL[r.simpler.ty]} ${r.simpler.r2 < r.best.r2 - 0.02 ? 'deutlich ' : ''}schlechter (R² = ${fmt(r.simpler.r2, 3)})` : '') + '.';
+  FnUI.build(); return r;
+}
 
 /* ===================== 9  DIAGRAMME, TABELLE, CSV ===================== */
 const CHARTS = [
@@ -2200,7 +2732,7 @@ const GAL_W = 1600;
 /** Bildausschnitt: Bahn des Balls (+ Ursprung, falls gesetzt) mit Rand, nicht zu klein, innerhalb des Videobilds */
 function exportRegion(withScale) {
   const fr = [...new Set([...Data.activeFrames(), ...Data.stroboFrames()])], P = fr.map(f => S.points[f]);
-  if (!P.length) return { x: 0, y: 0, w: S.W, h: S.H };
+  if (!P.length) return S.crop ? Object.assign({}, S.crop) : { x: 0, y: 0, w: S.W, h: S.H };
   const rs = P.map(p => p.r).filter(Boolean), r = rs.length ? median(rs) : 10;
   let x0 = Math.min(...P.map(p => p.x)) - r, x1 = Math.max(...P.map(p => p.x)) + r, y0 = Math.min(...P.map(p => p.y)) - r, y1 = Math.max(...P.map(p => p.y)) + r;
   if (S.coord.set) { x0 = Math.min(x0, S.coord.ox); x1 = Math.max(x1, S.coord.ox); y0 = Math.min(y0, S.coord.oy); y1 = Math.max(y1, S.coord.oy); }
@@ -2210,9 +2742,10 @@ function exportRegion(withScale) {
   const one = S.dim === 1, ar = one ? 4 : 2;   // 1D: flachere bzw. schmalere Bilder erlaubt
   let w = Math.max(x1 - x0, one ? 0.3 * S.W : 0.45 * S.W), h = Math.max(y1 - y0, one ? 0.15 * S.H : 0.35 * S.H);
   if (w / h > ar) h = w / ar; if (h / w > (one ? ar : 1.3)) w = h / (one ? ar : 1.3);
-  w = Math.min(w, S.W); h = Math.min(h, S.H);
+  const B = S.crop || { x: 0, y: 0, w: S.W, h: S.H };   // nie über den Ausschnitt hinaus
+  w = Math.min(w, B.w); h = Math.min(h, B.h);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  return { x: clamp(cx - w / 2, 0, S.W - w), y: clamp(cy - h / 2, 0, S.H - h), w, h };
+  return { x: clamp(cx - w / 2, B.x, B.x + B.w - w), y: clamp(cy - h / 2, B.y, B.y + B.h - h), w, h };
 }
 function titleBand(x, W, TB, txt, ff, sub) {
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, TB); x.fillStyle = '#c9ced6'; x.fillRect(0, TB - 3, W, 3);
@@ -2384,9 +2917,96 @@ const Gallery = {
 };
 
 /* ===================== 10  BEDIENOBERFLÄCHE ===================== */
+/* Schrittfolge je Ansicht (interne Nummern bleiben; Messpunkte kommen vor den Maßstab) */
+const ORDER = { einfach: [1, 3, 5, 4, 6, 7, 8], erweitert: [1, 2, 3, 5, 4, 6, 7, 8] };
+const STEP_NAME = { einfach: { 1: 'Video', 3: 'Zuschneiden', 5: 'Messpunkte', 4: 'Maßstab', 6: 'Stroboskop', 7: 'Modell', 8: 'Auswerten' },
+  erweitert: { 1: 'Video', 2: 'Tauglichkeit', 3: 'Zuschneiden', 5: 'Messpunkte', 4: 'Maßstab', 6: 'Stroboskop', 7: 'Modelle', 8: 'Diagramme' } };
+const STEP_LONG = { 1: 'Video', 2: 'Tauglichkeit prüfen', 3: 'Zuschneiden', 5: 'Messpunkte', 4: 'Maßstab & Achsen', 6: 'Stroboskop', 7: 'Modell', 8: 'Auswerten' };
+const viewName = () => isSimple() ? 'einfach' : 'erweitert';
+const order = () => ORDER[viewName()];
+function buildSteps() {
+  const o = order(), nm = STEP_NAME[viewName()];
+  $('#steps').innerHTML = o.map((st, i) => `<button data-step="${st}" title="${i + 1}. ${STEP_LONG[st]}" aria-label="Schritt ${i + 1}: ${STEP_LONG[st]}"><span class="n">${i + 1}</span><span class="lbl">${nm[st]}</span><span class="chk" aria-label="erledigt">✔</span></button>`).join('');
+  $$('#steps button').forEach(b => b.addEventListener('click', () => setStep(+b.dataset.step)));
+  o.forEach((st, i) => { const h = $(`.step[data-step="${st}"] h2`); if (h) h.textContent = `${i + 1} · ${STEP_LONG[st]}`; });
+}
+function stepDone(st) {
+  switch (st) {
+    case 1: return !!S.srcInfo; case 2: return !!S.visited[2]; case 3: return !!S.visited[3] || !!S.crop;
+    case 5: return Data.activeFrames().length > 0; case 4: return !!S.scale.set; case 6: return !!S.strobo.valid;
+    case 7: return S.fn.x.type !== 'none' || (S.dim === 2 && S.fn.y.type !== 'none'); case 8: return !!S.visited[8];
+  }
+  return false;
+}
+function setView(v, save) {
+  document.body.classList.toggle('simple', v === 'einfach');
+  if (save) Pref.set('ansicht', v);
+  $$('details.more').forEach(d => { d.open = v !== 'einfach'; });
+  buildSteps(); buildModelUI();
+  const o = order(); setStep(o.includes(S.step) ? S.step : o[0]);
+}
+/** weiter/zurück in der Reihenfolge der Ansicht; fehlt etwas Wichtiges, ein freundlicher Hinweis (nichts wird gesperrt) */
+function stepGo(d) {
+  const o = order(), i = Math.max(0, o.indexOf(S.step)), nx = o[clamp(i + d, 0, o.length - 1)];
+  if (d > 0 && isSimple()) {
+    if (S.step === 4 && !S.scale.set && S.srcInfo) toast('Tipp: Ohne Maßstab stimmen die Meter nicht – zieh die blauen Enden auf den Meterstab.', 4500);
+    if (S.step === 5 && S.srcInfo && !Data.activeFrames().length) toast('Tipp: Noch keine Messpunkte – tippe auf „Automatisch erfassen“.', 4500);
+  }
+  setStep(nx);
+}
+/* gestufte Hilfen: 1 Denkanstoß – 2 konkreter Tipp – 3 Vormachen bzw. ausführliche Anleitung */
+const HILFE = {
+  1: ['Du brauchst ein Video, in dem man die Bewegung von der Seite sieht – am besten mit einem Meterstab im Bild.',
+      'Tippe auf „Video wählen“ und such dein Video aus. Zum Ausprobieren geht auch „Demo ausprobieren“. Hast du in Zeitlupe gefilmt, tippe bei „In Zeitlupe gefilmt?“ auf „Ja“ und gib an, mit wie vielen Bildern pro Sekunde die Kamera gefilmt hat (z. B. 240).',
+      () => { $('#sDemo').classList.add('pulse'); setTimeout(() => $('#sDemo').classList.remove('pulse'), 3200); }],
+  3: ['Für die Auswertung zählt nur der Teil des Videos, in dem sich der Körper frei bewegt.',
+      'Zieh den linken Griff auf das Bild, in dem die Bewegung beginnt (z. B. der Ball die Hand verlässt), und den rechten auf das letzte Bild, bevor er aufkommt. Mit „Bereich wählen“ schneidest du störende Bildteile weg. Oder probier „⚡ Automatisch vorschlagen“.',
+      () => { if (S.nFrames) { Nav.go(S.range.start); $('#trimA').classList.add('pulse'); $('#trimB').classList.add('pulse'); setTimeout(() => { $('#trimA').classList.remove('pulse'); $('#trimB').classList.remove('pulse'); }, 3200); setTimeout(() => Nav.play(), 600); } }],
+  5: ['Für jedes Bild braucht die App einen Punkt in der Mitte des Körpers. Daraus berechnet sie später Orte und Zeiten.',
+      'Tippe auf „Automatisch erfassen“. Prüfe dann mit −1/+1, ob jeder Punkt auf der Mitte sitzt – falsche Punkte ziehst du an die richtige Stelle. Findet die App nichts, tippe auf „Von Hand setzen“ und dann im Bild auf den Körper.',
+      () => { const af = Data.activeFrames(); if (af.length) { Nav.go(af[0]); Hl.show([S.points[af[0]]]); } }],
+  4: ['Die App kennt nur Bildpunkte. Erst mit einer bekannten Länge im Bild kann sie in Meter umrechnen.',
+      'Zieh die beiden blauen Enden genau an den Anfang und das Ende deines Meterstabs und trage seine Länge in Metern ein (z. B. 1). Die Achsen legt die App selbst an den ersten Messpunkt.',
+      () => Hl.show([S.scale.p1, S.scale.p2])],
+  6: ['Ein Stroboskopbild zeigt den Körper mehrmals – immer im gleichen Zeitabstand. So siehst du, wie sich die Bewegung entwickelt.',
+      'Vergleiche die Abstände zwischen den Abbildern: Werden sie größer, kleiner oder bleiben sie gleich? Mit dem Gitter kannst du Abstände ablesen.',
+      () => { S.layers.grid = true; App.refresh(); }],
+  7: ['Ein Modell ist eine Funktion, die zu deinen Messpunkten passt. Ihre Werte sagen etwas über die Bewegung aus.',
+      'Wähle einen Funktionstyp und verschieb die Regler, bis die Kurve im kleinen Diagramm durch die Punkte geht. R² zeigt, wie gut es passt (1 = perfekt). Probier ruhig mehrere Typen aus.', null],
+  8: ['Im Diagramm siehst du, wie sich der Ort mit der Zeit ändert. Daraus kannst du auf die Geschwindigkeit schließen.',
+      'Ist der Graph eine Gerade, bleibt die Geschwindigkeit gleich. Ist er gekrümmt, ändert sie sich. Über „+ Diagramm“ holst du dir z. B. das t-v-Diagramm dazu. Mit „Bilder für die Mappe“ speicherst du alles für deine Aufzeichnungen.',
+      () => { $('#sGal').classList.add('pulse'); setTimeout(() => $('#sGal').classList.remove('pulse'), 3200); }]
+};
+const Help = {
+  lvl: {},
+  next(st) {
+    const sec = $(`.step[data-step="${st}"]`), box = sec.querySelector('.helpbox'), btn = sec.querySelector('[data-helpbtn]'), H = HILFE[st]; if (!H) return;
+    const l = (this.lvl[st] || 0) + 1;
+    if (l > 3) { this.lvl[st] = 0; box.hidden = true; btn.textContent = '💡 Hilfe'; return; }
+    this.lvl[st] = l;
+    const guide = sec.querySelector('details.guide'), long = guide ? [...guide.children].filter(e => e.tagName !== 'SUMMARY').map(e => e.outerHTML).join('') : '';
+    const txt = l === 1 ? `<p>${H[0]}</p>` : l === 2 ? `<p>${H[1]}</p>` : (H[2] ? '<p><b>Schau mal:</b> Die App zeigt es dir im Bild.</p>' : '') + long;
+    box.innerHTML = `<div class="lvl">Hilfe ${l} von 3 – ${['Denkanstoß', 'Tipp', 'So geht es'][l - 1]}</div>${txt}`; box.hidden = false;
+    btn.textContent = l < 3 ? '💡 Mehr Hilfe' : '💡 Hilfe schließen';
+    if (l === 3 && typeof H[2] === 'function') H[2]();
+  },
+  reset() { this.lvl = {}; $$('.helpbox').forEach(b => b.hidden = true); $$('[data-helpbtn]').forEach(b => b.textContent = '💡 Hilfe'); }
+};
+/* echte Warnungen als schmale Zeile im passenden Schritt (✔/ℹ nur in der Hinweisliste im Menü) */
+const Warn = {
+  off: new Set(),
+  stepOf(title) { return /Auflösung|Bilder pro Sekunde|Bildrate/.test(title) ? 1 : /Maßstab/.test(title) ? 4 : 5; },
+  render() {
+    if (!isSimple()) return; const box = $(`.step[data-step="${S.step}"] .warnlines`); if (!box) return;
+    const W = Quality.hints().filter(h => h.lvl === 'warn' && !this.off.has(h.title) && this.stepOf(h.title) === S.step);
+    this.list = W; const h = W.map((w, i) => `<div class="warnline">⚠ ${esc(w.title)}<button data-wtip="${i}">Tipp anzeigen</button><button data-wx="${i}" aria-label="Hinweis ausblenden">✕</button></div>`).join('');
+    if (box.innerHTML !== h) box.innerHTML = h;
+  }
+};
 const STEPS = ['Video', 'Tauglichkeit', 'Ausschnitt', 'Maßstab', 'Messpunkte', 'Stroboskop', 'Modelle', 'Diagramme'];
 const STEP_TITLES = ['Video laden', 'Tauglichkeit prüfen', 'Ausschnitt & Zeit festlegen', 'Maßstab & Koordinatensystem', 'Messpunkte erfassen', 'Stroboskopbild & Ebenen', 'Modelle vergleichen', 'Diagramme & Daten'];
 const DEFAULT_TOOL = { 1: 'pan', 2: 'pan', 3: 'rect', 4: 'pan', 5: 'point', 6: 'pan', 7: 'pan', 8: 'pan' };
+const DEFAULT_TOOL_SIMPLE = { 3: 'pan', 5: 'pan' };   // in „Einfach“: Punkte nur über „Von Hand setzen“
 const HELP = {
   fps: '<b>Bildrate (fps, „frames per second“)</b><br>Anzahl der Einzelbilder pro Sekunde in der Videodatei. Der Zeitabstand zweier Bilder ist Δt = 1/fps. Handys filmen meist mit 30 oder 60 fps. Die App schätzt den Wert – prüfe ihn mit der Angabe deiner Kamera-App.',
   slow: '<b>Zeitlupenfaktor</b><br>Bei Zeitlupe nimmt das Handy z. B. 240 Bilder pro Sekunde auf, spielt sie aber mit 30 fps ab. Das Video läuft dann 240 : 30 = 8-mal langsamer → Faktor 8.<br>Ohne diesen Faktor wären alle Zeiten 8-mal zu groß – und g wäre 64-mal zu klein!<br>Ohne Zeitlupe: Faktor 1.',
@@ -2404,11 +3024,15 @@ const HELP = {
 };
 
 function setStep(n) {
-  S.step = n; Nav.playing = false;
-  $$('#steps button').forEach((b, i) => { b.classList.toggle('cur', i + 1 === n); if (i + 1 === n) try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { } });
+  const prev = S.step; S.step = n; Nav.playing = false; S.visited[n] = true;
+  $$('#steps button').forEach(b => { const on = +b.dataset.step === n; b.classList.toggle('cur', on); if (on) try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { } });
   $$('.step').forEach(s => s.classList.toggle('cur', +s.dataset.step === n));
   document.body.classList.toggle('wide', n === 8);
-  setTool(DEFAULT_TOOL[n]);
+  setTool(isSimple() && DEFAULT_TOOL_SIMPLE[n] ? DEFAULT_TOOL_SIMPLE[n] : DEFAULT_TOOL[n]);
+  if (prev !== n) Help.reset();
+  if (n === 3) setTimeout(() => { Trim.pos(); Trim.thumbs(); }, 0);
+  if (n === 4 && isSimple() && !S.coord.userSet) autoAxes();
+  if (n === 6 && isSimple() && Src.cur && Data.stroboFrames().length && (!S.strobo.valid || S.strobo.stale)) setTimeout(async () => { await Strobo.build(true); App.refresh(); }, 30);
   if (n === 2) $('#hintList').innerHTML = hintsHTML();
   if (n === 8) setTimeout(() => { Charts.build(); Table.build(); }, 0);
   if (n === 7) { Models.sync(Data.rows()); FnUI.build(); }
@@ -2450,11 +3074,12 @@ function onBind(el, ev) {
   if (path === 'layers.base' && v === 'strobo' && !S.strobo.valid) { toast('Erst ein Stroboskopbild erzeugen.'); S.layers.base = 'video'; }
   if (path === 'everyN' || path === 'sset.every') { S.sset.manual = true; if (S.sset.coupled) { S.everyN = v; S.sset.every = v; } }
   if (path === 'sset.coupled' && v) S.sset.every = S.everyN;
-  if (path === 'trk.mode' && v !== 'motion' && !S.trk.color) toast('Tippe jetzt auf „Ball antippen“ und dann auf den Ball.', 3500);
+  if (path === 'trk.mode' && v !== 'motion' && !S.trk.color) note('Tippe jetzt auf „Ball antippen“ und dann auf den Ball.', 3500);
   if (/^(everyN|range\.|sset\.)/.test(path)) S.strobo.stale = S.strobo.valid;
   if (path === 'demoNoise' && Src.cur && Src.cur.type === 'demo') { IMG.frameN = -1; Nav.go(S.cur); S.strobo.stale = S.strobo.valid; toast('Demo neu gezeichnet. Automatische Erfassung bitte neu starten.'); }
   if ((path === 'models.fit.yMode' || path === 'models.fit.xMode') && S.models.fit.res) { S.models.fit.res = null; S.models.fit.on = false; toast('Ansatz geändert – bitte den Fit neu berechnen.'); }
-  if (path === 'dim') { if (v === 1) { S.layers.proj = false; } buildModelUI(); if (S.step === 7) FnUI.build(); if (S.step === 8) Charts.build(); toast(v === 1 ? 'Eindimensional: eine Achse s, Diagramme t-s, t-v, t-a.' : 'Zweidimensional: x- und y-Achse.'); }
+  if (path === 'dim') { if (v === 1) { S.layers.proj = false; } S.dimAuto = false; buildModelUI(); if (isSimple() && !S.coord.userSet) autoAxes(true); if (S.step === 7) FnUI.build(); if (S.step === 8) Charts.build(); note(v === 1 ? 'Eindimensional: eine Achse s, Diagramme t-s, t-v, t-a.' : 'Zweidimensional: x- und y-Achse.'); }
+  let fm; if ((fm = path.match(/^fn\.(x|y)\.p\./))) S.fnTried[fm[1]] = true;
   if (path.startsWith('charts.')) Charts.build();
   App.refresh(el);
 }
@@ -2538,6 +3163,19 @@ const App = {
     $$('[data-dir1]').forEach(b => b.classList.toggle('on', !S.coord.flipX && Math.abs(S.coord.ang - +b.dataset.dir1) < 0.01));
     if (S.step === 7) FnUI.update();
     if (S.step === 8) { Charts.draw(); Table.build(); }
+    // Version 4: einfache Ansicht
+    $$('#steps button').forEach(b => b.classList.toggle('done', stepDone(+b.dataset.step)));
+    if (S.srcInfo) $('#sVidInfo').innerHTML = `${esc(S.srcInfo.name)} · ${fmt(S.srcInfo.duration, 2)} s · <span class="term" data-help="fps">Bildrate</span> ${fmt(S.fps, S.fps % 1 ? 2 : 0)} Bilder/s` + (S.fpsEst || S.srcInfo.type === 'demo' ? ' (erkannt)' : '') + (S.slow !== 1 ? ` · Zeitlupe ×${fmt(S.slow, 2)}` : '');
+    $$('[data-slowmo]').forEach(b => b.classList.toggle('on', (b.dataset.slowmo === '1') === (S.slow !== 1 || S.ui.slowMo === true)));
+    $('#sSlowBox').hidden = !(S.slow !== 1 || S.ui.slowMo === true);
+    $('#sDel').hidden = !S.points[S.cur]; $('#sColorHint').hidden = !(S.trk.weak && S.trk.mode === 'motion');
+    const naf = Data.activeFrames().length; $('#sPtTxt').textContent = naf ? `${naf} Punkte · zum Korrigieren einen Punkt im Bild ziehen` : '';
+    $('#sDimTxt').textContent = S.dimSug ? `Vorschlag der App: ${S.dimSug.dim === 1 ? 'gerade Linie → 1D' : 'gekrümmte Bahn → 2D'}` + (S.dimAuto ? '' : ' (von dir geändert)') : '';
+    $('#sAuto').hidden = !CFG.auto;
+    $('#sCrop').textContent = S.tool === 'crop' ? (Crop.draft ? '✂ Zuschneiden' : '✕ Abbrechen') : '▭ Bereich wählen';
+    if (S.step === 3) Trim.pos();
+    const sel = $('#sAddChart'); if (sel) { const miss = chartsFor().filter(d => !S.charts[d.id]); const h = '<option value="">＋ Diagramm</option>' + miss.map(d => `<option value="${d.id}">${d.title}</option>`).join(''); if (sel.innerHTML !== h) sel.innerHTML = h; sel.hidden = !miss.length; }
+    Warn.render();
     Nav.label(); R.req();
   }
 };
@@ -2551,9 +3189,15 @@ function showHelp(btn) {
   pop.style.top = (r.bottom + ph + 8 < window.innerHeight ? r.bottom + 6 : Math.max(8, r.top - ph - 6)) + 'px';
 }
 function openMenu() {
+  setTimeout(() => { const m = $('#optMv'); if (m) m.value = CFG.mv || Pref.get('modellvorschlag', 'nach-versuch'); }, 0);
   openModal(`<h2 style="margin-top:0">Menü</h2>
    <h3>Sitzung</h3><p class="muted">Speichert Einstellungen, Maßstab, Koordinatensystem, Masken, Punkte und Modelle – <b>ohne</b> Video.</p>
    <div class="btnrow"><button class="primary" id="sessSave">💾 Sitzung speichern</button><button id="sessLoad">📂 Sitzung laden</button></div>
+   <h3>Ansicht</h3>
+   <label class="row"><input type="checkbox" id="optAdv" ${isSimple() ? '' : 'checked'}> Erweiterte Ansicht (alle Einstellungen, Expertenmodus)</label>
+   <div class="adv-only"><div class="row"><label for="optMv"><b>Vorschlag der App beim Modell:</b></label><select id="optMv"><option value="nach-versuch">erst nach eigenem Versuch</option><option value="sofort">sofort</option><option value="aus">aus</option></select></div>
+   <p class="muted">Für Lehrkräfte: Diese Einstellungen gehen auch über die Adresse, z. B. <code>?ansicht=erweitert</code>, <code>?modellvorschlag=aus</code>, <code>?auto=aus</code>.</p></div>
+   <div class="btnrow"><button id="menuHints">⚠ Hinweise zum Video</button></div>
    <h3>Anzeige</h3>
    <label class="row"><input type="checkbox" id="optBig" ${document.body.classList.contains('big') ? 'checked' : ''}> Große Schrift (Beamer)</label>
    <label class="row"><input type="checkbox" id="optGuides" ${document.body.classList.contains('noguides') ? '' : 'checked'}> Anleitungen in den Schritten anzeigen</label>
@@ -2564,16 +3208,16 @@ function openMenu() {
 /* ===================== 11  SITZUNG & RÜCKGÄNGIG ===================== */
 const Hist = {
   u: [], r: [],
-  snap() { return JSON.stringify({ points: S.points, scale: S.scale, coord: S.coord, masks: S.masks, edge: S.edge }); },
+  snap() { return JSON.stringify({ points: S.points, scale: S.scale, coord: S.coord, masks: S.masks, edge: S.edge, crop: S.crop, range: S.range }); },
   push() { this.u.push(this.snap()); if (this.u.length > 150) this.u.shift(); this.r = []; this.btns(); },
   drop() { this.u.pop(); this.btns(); },
   clear() { this.u = []; this.r = []; this.btns(); },
-  restore(s) { const o = JSON.parse(s); Object.assign(S, { points: o.points, scale: o.scale, coord: o.coord, masks: o.masks, edge: o.edge }); S.strobo.stale = S.strobo.valid; App.refresh(); },
+  restore(s) { const o = JSON.parse(s); const cropChanged = JSON.stringify(o.crop || null) !== JSON.stringify(S.crop || null); Object.assign(S, { points: o.points, scale: o.scale, coord: o.coord, masks: o.masks, edge: o.edge, crop: o.crop || null, range: o.range || S.range }); if (cropChanged) { Ana.setup(); ColorPrev.key = ''; View.fit(); } S.strobo.stale = S.strobo.valid; App.refresh(); },
   undo() { if (!this.u.length) return; this.r.push(this.snap()); this.restore(this.u.pop()); },
   redo() { if (!this.r.length) return; this.u.push(this.snap()); this.restore(this.r.pop()); },
   btns() { const u = $('#undoBtn'), r = $('#redoBtn'); if (u) { u.disabled = !this.u.length; r.disabled = !this.r.length; } }
 };
-const SESSION_KEYS = ['dim', 'demoNoise', 'fn', 'fps', 'slow', 'range', 't0', 'everyN', 'sset', 'masks', 'scale', 'coord', 'points', 'edge', 'check', 'trk', 'layers', 'models', 'charts', 'cur'];
+const SESSION_KEYS = ['dim', 'dimAuto', 'crop', 'demoNoise', 'fn', 'fps', 'slow', 'range', 't0', 'everyN', 'sset', 'masks', 'scale', 'coord', 'points', 'edge', 'check', 'trk', 'layers', 'models', 'charts', 'cur'];
 function saveSession() {
   if (!S.srcInfo) return toast('Bitte zuerst ein Video laden.');
   const o = { app: 'videoanalyse-stroboskop', version: 2, appVersion: APP_VERSION, saved: new Date().toISOString(), video: { name: S.srcInfo.name, type: S.srcInfo.type, demo: Src.cur && Src.cur.kind === '1d' ? '1d' : undefined, vw: S.srcInfo.vw, vh: S.srcInfo.vh }, W: S.W };
@@ -2604,10 +3248,11 @@ function init() {
   R.cv = $('#view'); R.ctx = R.cv.getContext('2d'); Loupe.el = $('#loupe');
   Input.init(R.cv);
   // Schrittleiste
-  $('#steps').innerHTML = STEPS.map((s, i) => `<button data-step="${i + 1}" title="${i + 1}. ${STEP_TITLES[i]}" aria-label="Schritt ${i + 1}: ${STEP_TITLES[i]}"><span class="n">${i + 1}</span><span class="lbl">${s}</span></button>`).join('');
-  $$('#steps button').forEach(b => b.addEventListener('click', () => setStep(+b.dataset.step)));
-  $$('[data-next]').forEach(b => b.addEventListener('click', () => setStep(Math.min(8, S.step + 1))));
-  $$('[data-prev]').forEach(b => b.addEventListener('click', () => setStep(Math.max(1, S.step - 1))));
+  document.body.classList.toggle('simple', (CFG.view || Pref.get('ansicht', 'einfach')) === 'einfach');
+  $$('details.more').forEach(d => { d.open = !isSimple(); });
+  buildSteps(); Trim.init();
+  $$('[data-next]').forEach(b => b.addEventListener('click', () => stepGo(1)));
+  $$('[data-prev]').forEach(b => b.addEventListener('click', () => stepGo(-1)));
   $('#checklist').innerHTML = CHECKS.map(([k, t]) => `<label class="row"><input type="checkbox" data-bind="check.${k}"><span>${t}</span></label>`).join('');
   CHECKS.forEach(([k]) => S.check[k] = false);
   buildModelUI();
@@ -2617,6 +3262,7 @@ function init() {
   // Klicks (Delegation)
   document.addEventListener('click', e => {
     const gi = e.target.closest('img[data-gopen]'); if (gi) { Gallery.view(+gi.dataset.gopen); return; }
+    const tm = e.target.closest('.term'); if (tm) { e.preventDefault(); showHelp(tm); return; }
     const b = e.target.closest('button'); if (!b) { if (!e.target.closest('#pop')) $('#pop').style.display = 'none'; if (e.target.id === 'modal') closeModal(); return; }
     if (b.dataset.help) { e.preventDefault(); showHelp(b); return; }
     $('#pop').style.display = 'none';
@@ -2625,6 +3271,11 @@ function init() {
     if (b.dataset.close != null) { closeModal(); return; }
     if (b.dataset.follow) { const m = S.models[b.dataset.follow]; m.follow = true; App.refresh(); return; }
     if (b.dataset.chartpng) { Charts.png(b.dataset.chartpng); return; }
+    if (b.dataset.helpbtn != null) { Help.next(+b.closest('.step').dataset.step); return; }
+    if (b.dataset.slowmo != null) { if (b.dataset.slowmo === '0') { S.slow = 1; S.ui.slowMo = false; } else { S.ui.slowMo = true; setTimeout(() => $('#sRecFps').focus(), 0); } App.refresh(); return; }
+    if (b.dataset.fnsug) { fnApplySuggestion(b.dataset.fnsug); return; }
+    if (b.dataset.wtip != null) { const w = Warn.list[+b.dataset.wtip]; if (w) { const pop = $('#pop'); pop.innerHTML = `<b>${esc(w.title)}</b><br>${esc(w.text)}`; pop.style.display = 'block'; const r = b.getBoundingClientRect(); pop.style.left = clamp(r.left - 100, 8, window.innerWidth - pop.offsetWidth - 8) + 'px'; pop.style.top = (r.bottom + 6) + 'px'; } return; }
+    if (b.dataset.wx != null) { const w = Warn.list[+b.dataset.wx]; if (w) Warn.off.add(w.title); App.refresh(); return; }
     if (b.dataset.fntype) { const [c, ty] = b.dataset.fntype.split(':'); FnUI.setType(c, ty); return; }
     if (b.dataset.fnauto) { FnUI.auto(b.dataset.fnauto); return; }
     if (b.dataset.dir) { const [c, sgn] = b.dataset.dir.split(':'); Hist.push(); if (c === 'x') S.coord.flipX = sgn === '-1'; else S.coord.flipY = sgn === '-1'; S.coord.set = true; App.refresh(); return; }
@@ -2632,7 +3283,13 @@ function init() {
     if (b.dataset.gsave) { Gallery.save([Gallery.items[+b.dataset.gsave]]); return; }
     if (b.dataset.gshare) { Gallery.share([Gallery.items[+b.dataset.gshare]]); return; }
     const A = {
-      fileBtn: () => $('#fileIn').click(), demoBtn: () => loadDemo('2d'), demo1Btn: () => loadDemo('1d'), fpsEstBtn: async () => { if (!Src.cur || Src.cur.type !== 'video') return toast('Nur für eigene Videos.'); const tok = Busy.start('Bildrate wird geschätzt …'); const v = Src.cur.v; const est = await estimateFps(v); v.pause(); v.playbackRate = 1; Busy.end(); IMG.frameN = -1; if (est) { S.fpsEst = est; S.fps = est; S.nFrames = Math.max(1, Math.floor(v.duration * S.fps)); } else toast('Schätzung nicht möglich.'); Nav.go(S.cur); App.refresh(); },
+      fileBtn: () => $('#fileIn').click(), demoBtn: () => loadDemo('2d'), demo1Btn: () => loadDemo('1d'),
+      sFile: () => $('#fileIn').click(), sDemo: () => loadDemo($('#sDemoSel').value), sTrack: () => Tracker.run(),
+      sDel: () => { if (S.points[S.cur]) { Hist.push(); delete S.points[S.cur]; S.strobo.stale = S.strobo.valid; App.refresh(); } },
+      sGal: () => Gallery.open(), sAuto: () => AutoDetect.run(), sCrop: () => Crop.button(), cropClear: () => Crop.clear(),
+      trimL: () => Trim.nudge(-1), trimR: () => Trim.nudge(1),
+      autoOk: () => { closeModal(); setStep(4); }, autoEdit: () => { closeModal(); setStep(5); },
+      menuHints: () => openModal('<h2 style="margin-top:0">Hinweise zum Video</h2><p class="muted">Nur Hinweise – gesperrt wird nichts.</p><ul class="hints">' + hintsHTML() + '</ul>'), fpsEstBtn: async () => { if (!Src.cur || Src.cur.type !== 'video') return toast('Nur für eigene Videos.'); const tok = Busy.start('Bildrate wird geschätzt …'); const v = Src.cur.v; const est = await estimateFps(v); v.pause(); v.playbackRate = 1; Busy.end(); IMG.frameN = -1; if (est) { S.fpsEst = est; S.fps = est; S.nFrames = Math.max(1, Math.floor(v.duration * S.fps)); } else toast('Schätzung nicht möglich.'); Nav.go(S.cur); App.refresh(); },
       slowCalc: () => { const r = parseNum($('#recFps').value); if (!(r > 0)) return toast('Bitte Aufnahme-fps eingeben.'); S.slow = +(r / S.fps).toFixed(3); App.refresh(); toast(`Zeitlupenfaktor = ${fmt(r, 0)} : ${fmt(S.fps, 0)} = ${fmt(S.slow, 2)}`); },
       qualityBtn: quickQuality, hintBtn: () => openModal('<h2 style="margin-top:0">Tauglichkeitshinweise</h2><p class="muted">Nur Hinweise – gesperrt wird nichts.</p><ul class="hints">' + hintsHTML() + '</ul>'),
       undoBtn: () => Hist.undo(), redoBtn: () => Hist.redo(), menuBtn: openMenu,
@@ -2672,6 +3329,12 @@ function init() {
       Gallery.updateOverview();
     }
     if (e.target.id === 'galBig') { Gallery.ff = e.target.checked ? 1.3 : 1; (async () => { Busy.start('Bilder werden erstellt …'); try { await Gallery.render(); } finally { Busy.end(); } Gallery.show(); })(); }
+    if (e.target.id === 'optAdv') { setView(e.target.checked ? 'erweitert' : 'einfach', true); }
+    if (e.target.id === 'optMv') { Pref.set('modellvorschlag', e.target.value); CFG.mv = null; App.refresh(); }
+    if (e.target.id === 'sRecFps') { const r = parseNum(e.target.value); if (r > 0) { S.slow = +(r / S.fps).toFixed(3); App.refresh(); toast(`Zeitlupe: ${fmt(r, 0)} : ${fmt(S.fps, 0)} → Faktor ${fmt(S.slow, 2)}`); } }
+    if (e.target.id === 'sFnType') { FnUI.setType(e.target.dataset.fnsel, e.target.value); }
+    if (e.target.id === 'sFnCoord') { FnUI.cur = e.target.value; FnUI.build(); }
+    if (e.target.id === 'sAddChart' && e.target.value) { S.charts[e.target.value] = true; Charts.build(); }
     if (e.target.id === 'optGuides') { document.body.classList.toggle('noguides', !e.target.checked); Pref.set('guides', e.target.checked); }
   });
   $('#fileIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadVideoFile(f); });
@@ -2709,7 +3372,7 @@ function init() {
 }
 init();
 // Für Tests und Kolleg*innen, die etwas ausprobieren wollen (Entwicklerkonsole):
-window.VA = { get S() { return S; }, estimateFps, gray, estimateShift, shiftPoints, exclusionMap, Ana, View, Geo, Data, App, Tracker, Strobo, Quality, fitData, setStep, Nav, IMG, Src, Hist, ColorPrev, colorMap, sampleColor, Input, APP_VERSION, Gallery, exportRegion, FnUI, fnFit, fnR2, chartsFor, DemoSource1D, WEB_BUILD, IS_IOS, download };
+window.VA = { get S() { return S; }, estimateFps, gray, estimateShift, shiftPoints, exclusionMap, Ana, View, Geo, Data, App, Tracker, Strobo, Quality, fitData, setStep, Nav, IMG, Src, Hist, ColorPrev, colorMap, sampleColor, Input, APP_VERSION, Gallery, exportRegion, FnUI, fnFit, fnR2, chartsFor, DemoSource1D, WEB_BUILD, IS_IOS, download, AutoDetect, Crop, Trim, Help, fnSuggest, bahnAnalyse, setView, isSimple, order, stepDone };
 </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Offline-Web-App für die Videoanalyse von Bewegungen im Physikunterricht (E-Phase): Video laden, Maßstab und Koordinatensystem setzen, Messpunkte erfassen (automatisch oder per Hand), Stroboskopbild, Diagramme (t-s, t-v, t-a bzw. für x und y), Modelle mit Schiebereglern und Ausgleichsrechnung, Bildergalerie für die Mappe.
 
-**Version 3.2 – Stand 01.12.2026**
+**Version 4.0 – Stand 02.12.2026**
 
 ## Benutzen
 - **iPad/iPhone:** Diese Seite in **Safari** öffnen, dann Teilen-Symbol → „Zum Home-Bildschirm“. Danach läuft die App auch ohne Internet.
