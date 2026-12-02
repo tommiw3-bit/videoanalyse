@@ -211,6 +211,17 @@ details.more > summary{cursor:pointer;color:var(--muted);font-weight:600;min-hei
 .fncard.simple .param label{min-width:9.5em}
 .pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(230,159,0,.6)}}
+/* Bildleiste in „Einfach“: Schritt 1 nur ▶ und Regler, Zuschneiden/Messpunkte voll, danach ausgeblendet */
+body.simple.fb-min #framebar [data-go], body.simple.fb-min #frameLabel{display:none}
+body.simple.fb-off #framebar{display:none}
+.fncard.simple .param{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.fncard.simple .param label{min-width:0;white-space:nowrap}
+.fncard.simple .param input[type=range]{width:100%}
+.nexthint{background:#eef5fb;border-left:4px solid var(--acc);padding:.4em .6em;margin:.4em 0;border-radius:4px}
+.tabs{display:flex;gap:.3em;margin-bottom:.4em}
+.tabs button{flex:1;min-height:44px;border-radius:8px 8px 0 0;border-bottom-width:3px}
+.tabs button.on{background:#e3f0f9;color:var(--fg);border-color:var(--acc)}
+.tabs .chk{color:var(--ok);font-weight:700;margin-left:.3em}
 .colorswatch{display:inline-block;width:44px;height:44px;border-radius:50%;border:3px solid #000;box-shadow:0 0 0 2px #fff inset;vertical-align:middle}
 .rec{color:var(--ok, #2f7a4d);font-weight:700}
 .tmode{flex-wrap:wrap}
@@ -354,7 +365,7 @@ details.more > summary{cursor:pointer;color:var(--muted);font-weight:600;min-hei
             <div class="trimh" id="trimA" role="slider" tabindex="0" aria-label="Erstes Bild"></div><div class="trimh" id="trimB" role="slider" tabindex="0" aria-label="Letztes Bild"></div></div>
           <canvas id="trimThumbB" width="112" height="63" aria-hidden="true"></canvas></div>
         <p class="muted small" id="trimTxt"></p>
-        <div class="btnrow"><button id="trimL" aria-label="Griff ein Bild zurück">◀ 1 Bild</button><button id="trimR" aria-label="Griff ein Bild vor">1 Bild ▶</button></div>
+        <div class="btnrow adv-only"><button id="trimL" aria-label="Griff ein Bild zurück">◀ 1 Bild</button><button id="trimR" aria-label="Griff ein Bild vor">1 Bild ▶</button></div>
         <div class="btnrow"><button class="primary" id="sAuto">⚡ Automatisch vorschlagen</button><button id="sCrop">▭ Bereich wählen</button></div>
       </div>
       <details class="more"><summary>Mehr Optionen</summary><div class="morebody">
@@ -608,7 +619,7 @@ details.more > summary{cursor:pointer;color:var(--muted);font-weight:600;min-hei
   </aside>
 </main>
 
-<footer><span>🔒 Offline-App, keine Daten verlassen das Gerät.</span><span>Videoanalyse &amp; Stroboskop · Version 4.0 – Stand 02.12.2026</span></footer>
+<footer><span>🔒 Offline-App, keine Daten verlassen das Gerät.</span><span>Videoanalyse &amp; Stroboskop · Version 4.1 – Stand 02.12.2026</span></footer>
 <div id="pop" role="dialog"></div>
 <div id="modal" role="dialog" aria-modal="true"><div class="inner"></div></div>
 <div id="toast" role="status"></div>
@@ -733,7 +744,7 @@ const Busy = {
 };
 
 /* ===================== 1  ZUSTAND ===================== */
-const APP_VERSION = 'Version 4.0 – Stand 02.12.2026';
+const APP_VERSION = 'Version 4.1 – Stand 02.12.2026';
 const MAX_WORK_W = 1920;   // Arbeitsauflösung (Anzeige, Stroboskop, PNG). Größere Videos werden verkleinert.
 const ANA_W = 640;         // Rechenauflösung für die Bewegungserkennung
 
@@ -1729,7 +1740,7 @@ const FnUI = {
   buildSimple() {
     const c = S.dim === 1 ? 'x' : this.cur, f = S.fn[c], { n } = fnNames(c), R = fnRanges(c);
     let h = `<div class="fncard simple" data-fn="${c}">`;
-    if (S.dim === 2) h += `<div class="row"><label for="sFnCoord">Koordinate:</label><select id="sFnCoord"><option value="x"${c === 'x' ? ' selected' : ''}>x(t)</option><option value="y"${c === 'y' ? ' selected' : ''}>y(t)</option></select></div>`;
+    if (S.dim === 2) h += `<div class="tabs" role="tablist" aria-label="Koordinate">` + ['x', 'y'].map(k => `<button role="tab" data-fncoord="${k}" aria-selected="${k === c}" class="${k === c ? 'on' : ''}">${k}(t)${S.fn[k].type !== 'none' ? '<span class="chk" aria-label="gewählt">✔</span>' : ''}</button>`).join('') + '</div>';
     const opt = (v, t) => `<option value="${v}"${f.type === v ? ' selected' : ''}>${t}</option>`;
     h += `<div class="row"><label for="sFnType"><b>${n}(t):</b></label><select id="sFnType" data-fnsel="${c}">${opt('none', 'Funktionstyp wählen …')}${opt('konst', 'konstant')}${opt('lin', 'linear')}${opt('quad', 'quadratisch')}<optgroup label="weitere">${opt('exp', 'exponentiell')}${opt('sin', 'Sinus')}</optgroup></select></div>`;
     if (f.type !== 'none') {
@@ -1740,7 +1751,9 @@ const FnUI = {
       }
     }
     h += `<div class="btnrow"><button class="primary" data-fnsug="${c}" hidden>✨ Vorschlag der App</button><span class="r2"><span class="term" data-help="r2">R²</span> <span data-fnr2="${c}" data-short></span></span></div>`
-      + `<p class="muted small" data-fnmsg="${c}">${esc(S.fnMsg[c] || '')}</p><canvas class="fnchart" data-fnchart="${c}" aria-label="Diagramm ${n}(t)"></canvas></div>`;
+      + `<p class="muted small" data-fnmsg="${c}">${esc(S.fnMsg[c] || '')}</p><canvas class="fnchart" data-fnchart="${c}" data-mini aria-label="Diagramm ${n}(t)"></canvas></div>`;
+    const other = c === 'x' ? 'y' : 'x';
+    if (S.dim === 2 && f.type !== 'none' && S.fn[other].type === 'none') h += `<p class="nexthint" id="sFnNext"><b>Jetzt noch ${other}(t)</b> – tippe oben auf den Reiter „${other}(t)“.</p>`;
     $('#sFnCards').innerHTML = h;
   },
   build() {
@@ -1785,7 +1798,7 @@ const FnUI = {
     for (const cv of $$('canvas[data-fnchart]')) {
       const c = cv.dataset.fnchart, def = CHARTS.find(d => d.dim === S.dim && d.order === 0 && d.comp === (c === 'y' ? 1 : 0));
       const w = cv.clientWidth || 320, h = Math.round(w * 0.62); cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-      drawChart(cv.getContext('2d'), cv.width, cv.height, dpr, def, rows);
+      drawChart(cv.getContext('2d'), cv.width, cv.height, dpr, def, rows, cv.dataset.mini != null ? { mini: true } : {});
     }
   }
 };
@@ -1865,7 +1878,10 @@ const Scene = {
   /** zeichnet alles in Bildkoordinaten; u = Bildpixel pro Bildschirmpixel (für gleich große Linien/Texte) */
   draw(ctx, u, o = {}) {
     const L = S.layers, W = S.W, H = S.H, st = S.step, inter = !!o.interactive, schema = !!o.schema;
-    const strobo = !schema && L.base === 'strobo' && S.strobo.valid && IMG.stroboBg;
+    // einfache Ansicht: in Video, Zuschneiden, Messpunkte (intern 1, 3, 5) noch keine Achsen, kein Maßstab, kein Modell
+    const early = inter && isSimple() && (st === 1 || st === 3 || st === 5);
+    const strobo = !schema && !early && L.base === 'strobo' && S.strobo.valid && IMG.stroboBg;
+    this.drawn = { axes: false, scale: false, points: false, models: false };
     ctx.imageSmoothingEnabled = u > 0.5;
     if (schema) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); }
     else if (strobo) ctx.drawImage(IMG.stroboBg, 0, 0);
@@ -1875,18 +1891,19 @@ const Scene = {
     if (inter && !strobo && S.trk.preview && ColorPrev.update()) { ctx.save(); ctx.imageSmoothingEnabled = false; const r = Ana.rect || { x: 0, y: 0, w: W, h: H }; ctx.drawImage(ColorPrev.ov, r.x, r.y, r.w, r.h); ctx.restore(); }
     if (!schema && (L.masks || (inter && st === 3))) this.masks(ctx, u, inter && st === 3);
     if (inter && st === 3) { const d = Input.draft && Input.draft.type === 'crop' ? rectFrom(Input.draft.pts) : Crop.draft; if (d) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(d.x, d.y + d.h, d.w, -d.h); ctx.fill('evenodd'); ctx.setLineDash([8 * u, 5 * u]); ctx.lineWidth = 2.5 * u; ctx.strokeStyle = '#E69F00'; ctx.strokeRect(d.x, d.y, d.w, d.h); ctx.restore(); } }
-    if (L.grid) this.grid(ctx, u);
-    if (L.coords || (inter && st === 4)) this.axes(ctx, u);
-    if (L.scale || (inter && st === 4)) this.scale(ctx, u, inter && st === 4);
+    if (L.grid && !early) this.grid(ctx, u);
+    if (!early && (L.coords || (inter && st === 4))) { this.axes(ctx, u); this.drawn.axes = true; }
+    if (!early && (L.scale || (inter && st === 4))) { this.scale(ctx, u, inter && st === 4); this.drawn.scale = true; }
     if (!o.clean && S.edge.on && (st === 2 || !inter)) this.edge(ctx, u, inter && st === 2);
     const rows = Data.rows();
     // im Modellbild nur die Abbilder des (lichten) Stroboskops, damit es übersichtlich bleibt
     const sf = new Set(Data.stroboFrames()), rowsS = schema ? rows.filter(r => sf.has(r.f)) : rows;
-    if (L.proj && S.dim === 2) this.proj(ctx, u, rowsS);
+    if (L.proj && S.dim === 2 && !early) this.proj(ctx, u, rowsS);
     if (schema && !o.noBalls) this.balls(ctx, u);
-    this.models(ctx, u, rows, strobo || schema);
-    if (L.points || (inter && st === 5)) this.points(ctx, u, rows, inter);
-    if (L.vel) this.vel(ctx, u, rowsS);
+    if (!early) { this.models(ctx, u, rows, strobo || schema); this.drawn.models = Models.enabled().length > 0; }
+    const ptsOn = early ? st === 5 : (L.points || (inter && st === 5));
+    if (ptsOn) { this.points(ctx, u, rows, inter); this.drawn.points = true; }
+    if (L.vel && !early) this.vel(ctx, u, rowsS);
     if (o.clean && L.coords) this.axes(ctx, u);   // im Exportbild: Achsen und Zahlen obenauf, damit nichts verdeckt ist
     if (inter) this.interactive(ctx, u);
   },
@@ -2001,6 +2018,7 @@ const Scene = {
   },
   points(ctx, u, rows, inter) {
     const lab = S.layers.labels;
+    if (inter && isSimple() && S.step !== 5) { const sf = new Set(Data.stroboFrames()); rows = rows.filter(r => sf.has(r.f)); }
     // im Schritt 5 auch Punkte außerhalb von Bereich/Raster blass zeigen
     if (inter && S.step === 5) for (const k in S.points) { const f = +k; if (rows.some(r => r.f === f)) continue; const p = S.points[k]; ctx.globalAlpha = .45; marker(ctx, p.auto ? 'circ' : 'dia', p.x, p.y, 4.5 * u, '#bbbbbb', u); ctx.globalAlpha = 1; }
     for (const r of rows) {
@@ -2039,6 +2057,7 @@ const Scene = {
   /** Legende (in Bildschirm- bzw. Exportkoordinaten) */
   legend(ctx, k, x0, y0, opt = {}) {
     if (!S.layers.legend) return;
+    if (opt.inter && isSimple() && (S.step === 1 || S.step === 3 || S.step === 5)) return;   // Live-Bild: frühe Schritte ohne Legende
     const items = [], rows = Data.rows();
     if ((S.layers.points || S.step === 5) && rows.length) {
       if (rows.some(r => r.auto)) items.push(['circ', '#E69F00', 'Messpunkte (automatisch)']);
@@ -2094,7 +2113,7 @@ const R = {
     if (clip) ctx.restore();
     else if (cr) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.rect(0, 0, S.W, S.H); ctx.rect(cr.x, cr.y + cr.h, cr.w, -cr.h); ctx.fill('evenodd'); }
     Hl.draw(ctx, 1 / View.k);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); Scene.legend(ctx, 1, 8, 8);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); Scene.legend(ctx, 1, 8, 8, { inter: true });
     Loupe.draw();
     const tag = $('#baseTag'); tag.hidden = false;
     tag.textContent = S.layers.base === 'strobo' && S.strobo.valid ? 'Stroboskopbild' + (S.strobo.stale ? ' (veraltet – neu erzeugen)' : '') : 'Videobild ' + S.cur;
@@ -2264,7 +2283,7 @@ const Nav = {
   },
   label() {
     const af = Data.activeFrames(), t = (S.cur - Data.t0Frame(af)) * Data.dt();
-    $('#frameLabel').textContent = `Bild ${S.cur} / ${S.nFrames - 1} · t = ${fmt(t, 3)} s` + (S.points[S.cur] ? ' · ●' : (S.trk.missing && S.trk.missing.includes(S.cur) ? ' · ✗ kein Ball' : ''));
+    $('#frameLabel').textContent = `Bild ${S.cur} / ${S.nFrames - 1} · ` + (isSimple() && t < -1e-9 ? 't: vor dem Start' : `t = ${fmt(t, 3)} s`) + (S.points[S.cur] ? ' · ●' : (S.trk.missing && S.trk.missing.includes(S.cur) ? ' · ✗ kein Ball' : ''));
   },
   async play() {
     if (this.playing) { this.playing = false; return; }
@@ -2319,7 +2338,7 @@ const Trim = {
     $('#trimSel').style.left = px(a) + 'px'; $('#trimSel').style.width = Math.max(0, px(b) - px(a)) + 'px';
     $('#trimA').classList.toggle('act', this.act === 'A'); $('#trimB').classList.toggle('act', this.act === 'B');
     for (const [id, v, lab] of [['trimA', S.range.start, 'Erstes Bild'], ['trimB', S.range.end, 'Letztes Bild']]) { const el = $('#' + id); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', n); el.setAttribute('aria-valuenow', v); el.setAttribute('aria-label', `${lab}: ${v}`); }
-    $('#trimTxt').textContent = S.nFrames ? `Bild ${S.range.start} bis ${S.range.end} · ${fmt((S.range.end - S.range.start) * Data.dt(), 2)} s` + (S.crop ? ' · Ausschnitt gewählt' : '') : '';
+    $('#trimTxt').textContent = S.nFrames ? `Bild ${S.range.start} bis ${S.range.end} · ${fmt((S.range.end - S.range.start) * Data.dt(), 2)} s` + (S.crop ? ' · Ausschnitt gewählt' : '') + (isSimple() ? ' · −1/+1 unten bewegt den orangen Griff' : '') : '';
   },
   async thumbs() {
     if (!Src.cur) return;
@@ -2620,7 +2639,7 @@ const CHARTS = [
 ];
 const chartsFor = () => CHARTS.filter(d => d.dim === S.dim);
 /** Diagramm selbst gezeichnet (Achsen mit Einheiten, Dezimalkomma) */
-function drawChart(ctx, W, H, k, def, rows) {
+function drawChart(ctx, W, H, k, def, rows, opt = {}) {
   const fs = 13 * k * fontScale(), m = { l: 64 * k * fontScale(), r: 16 * k, t: 34 * k * fontScale(), b: 46 * k * fontScale() };
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
   const pts = rows.filter(r => def.get(r) != null).map(r => [r.t, def.get(r), r.auto]);
@@ -2659,7 +2678,7 @@ function drawChart(ctx, W, H, k, def, rows) {
   // Legende oben rechts
   ctx.font = `${fs * .9}px ${FONT}`; ctx.textAlign = 'right'; let lx = W - m.r;
   const suf = def.order === 1 ? ' (1. Ableitung)' : def.order === 2 ? ' (2. Ableitung)' : '';
-  for (const l of lines.slice().reverse()) { const tx = l.md.short + suf, w = ctx.measureText(tx).width; ctx.fillStyle = l.md.chart; ctx.fillText(tx, lx, 8 * k, W - m.l - m.r); lx -= w + 14 * k; }
+  for (const l of lines.slice().reverse()) { const tx = (opt.mini ? 'Modell' : l.md.short) + suf, w = ctx.measureText(tx).width; ctx.fillStyle = l.md.chart; ctx.fillText(tx, lx, 8 * k, W - m.l - m.r); lx -= w + 14 * k; }
   // Kurven
   ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, W - m.l - m.r, H - m.t - m.b); ctx.clip();
   for (const l of lines) { ctx.beginPath(); l.L.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.strokeStyle = l.md.chart; ctx.lineWidth = 2.2 * k; ctx.setLineDash(l.md.dash.map(d => d * k)); ctx.stroke(); ctx.setLineDash([]); }
@@ -2955,26 +2974,35 @@ function stepGo(d) {
   setStep(nx);
 }
 /* gestufte Hilfen: 1 Denkanstoß – 2 konkreter Tipp – 3 Vormachen bzw. ausführliche Anleitung */
+const D1 = () => S.dim === 1;
 const HILFE = {
-  1: ['Du brauchst ein Video, in dem man die Bewegung von der Seite sieht – am besten mit einem Meterstab im Bild.',
-      'Tippe auf „Video wählen“ und such dein Video aus. Zum Ausprobieren geht auch „Demo ausprobieren“. Hast du in Zeitlupe gefilmt, tippe bei „In Zeitlupe gefilmt?“ auf „Ja“ und gib an, mit wie vielen Bildern pro Sekunde die Kamera gefilmt hat (z. B. 240).',
+  1: [() => 'Du brauchst ein Video, in dem man die Bewegung von der Seite sieht – am besten mit einem Meterstab im Bild.',
+      () => 'Tippe auf „Video wählen“ und such dein Video aus. Zum Ausprobieren geht auch „Demo ausprobieren“. Hast du in Zeitlupe gefilmt, tippe bei „In Zeitlupe gefilmt?“ auf „Ja“ und gib an, mit wie vielen Bildern pro Sekunde die Kamera gefilmt hat (z. B. 240).',
+      () => '<p>Gut geeignet ist ein Video, in dem sich <b>ein</b> Körper vor ruhigem Hintergrund bewegt, die Kamera fest steht und ein Meterstab in der Bewegungsebene liegt.</p><p>Bleibt ein iPhone-Video schwarz: <i>Einstellungen → Kamera → Formate → „Maximale Kompatibilität“</i> wählen und neu filmen.</p>',
       () => { $('#sDemo').classList.add('pulse'); setTimeout(() => $('#sDemo').classList.remove('pulse'), 3200); }],
-  3: ['Für die Auswertung zählt nur der Teil des Videos, in dem sich der Körper frei bewegt.',
-      'Zieh den linken Griff auf das Bild, in dem die Bewegung beginnt (z. B. der Ball die Hand verlässt), und den rechten auf das letzte Bild, bevor er aufkommt. Mit „Bereich wählen“ schneidest du störende Bildteile weg. Oder probier „⚡ Automatisch vorschlagen“.',
+  3: [() => 'Für die Auswertung zählt nur der Teil des Videos, in dem sich der Körper frei bewegt.',
+      () => D1() ? 'Zieh den linken Griff auf das Bild, in dem die Bewegung beginnt (z. B. der Wagen losrollt), und den rechten auf das Bild, in dem sie endet (z. B. der Wagen stehen bleibt). Mit −1/+1 unten verschiebst du den orangen Griff genau. Oder probier „⚡ Automatisch vorschlagen“.'
+        : 'Zieh den linken Griff auf das Bild, in dem die freie Bewegung beginnt (z. B. der Ball die Hand verlässt), und den rechten auf das letzte Bild, bevor er aufkommt. Mit −1/+1 unten verschiebst du den orangen Griff genau. Oder probier „⚡ Automatisch vorschlagen“.',
+      () => '<p><b>Schau mal:</b> Die App spielt den gewählten Bereich ab.</p><p>Störende Bildteile (z. B. eine Person) schneidest du mit „Bereich wählen“ weg: Rechteck um die Bewegung ziehen, dann „Zuschneiden“.</p>',
       () => { if (S.nFrames) { Nav.go(S.range.start); $('#trimA').classList.add('pulse'); $('#trimB').classList.add('pulse'); setTimeout(() => { $('#trimA').classList.remove('pulse'); $('#trimB').classList.remove('pulse'); }, 3200); setTimeout(() => Nav.play(), 600); } }],
-  5: ['Für jedes Bild braucht die App einen Punkt in der Mitte des Körpers. Daraus berechnet sie später Orte und Zeiten.',
-      'Tippe auf „Automatisch erfassen“. Prüfe dann mit −1/+1, ob jeder Punkt auf der Mitte sitzt – falsche Punkte ziehst du an die richtige Stelle. Findet die App nichts, tippe auf „Von Hand setzen“ und dann im Bild auf den Körper.',
+  5: [() => 'Für jedes Bild braucht die App einen Punkt in der Mitte des Körpers. Daraus berechnet sie später Orte und Zeiten.',
+      () => 'Tippe auf „Automatisch erfassen“. Prüfe dann mit −1/+1, ob jeder Punkt auf der Mitte sitzt – falsche Punkte ziehst du an die richtige Stelle. Findet die App nichts, tippe auf „Von Hand setzen“ und dann im Bild auf den Körper.',
+      () => '<p><b>Schau mal:</b> Hier ist der erste Messpunkt markiert. So soll er sitzen: genau in der Mitte des Körpers.</p><p>Fehlt in einem Bild ein Punkt, setz ihn mit „Von Hand setzen“ – oder lass das Bild aus.</p>',
       () => { const af = Data.activeFrames(); if (af.length) { Nav.go(af[0]); Hl.show([S.points[af[0]]]); } }],
-  4: ['Die App kennt nur Bildpunkte. Erst mit einer bekannten Länge im Bild kann sie in Meter umrechnen.',
-      'Zieh die beiden blauen Enden genau an den Anfang und das Ende deines Meterstabs und trage seine Länge in Metern ein (z. B. 1). Die Achsen legt die App selbst an den ersten Messpunkt.',
+  4: [() => 'Die App kennt nur Bildpunkte. Erst mit einer bekannten Länge im Bild kann sie in Meter umrechnen.',
+      () => 'Zieh die beiden blauen Enden genau an den Anfang und das Ende deines Meterstabs und trage seine Länge in Metern ein (z. B. 1). ' + (D1() ? 'Die Achse s legt die App selbst entlang der Bewegung, mit dem Nullpunkt am ersten Messpunkt.' : 'Die Achsen legt die App selbst: x waagerecht in Bewegungsrichtung, y nach oben, Nullpunkt am ersten Messpunkt.'),
+      () => '<p><b>Schau mal:</b> Die blinkenden Kreise sind die beiden Enden des Maßstabs.</p><p>Der Meterstab muss in der Ebene der Bewegung liegen – sonst stimmen die Meter nicht.</p>',
       () => Hl.show([S.scale.p1, S.scale.p2])],
-  6: ['Ein Stroboskopbild zeigt den Körper mehrmals – immer im gleichen Zeitabstand. So siehst du, wie sich die Bewegung entwickelt.',
-      'Vergleiche die Abstände zwischen den Abbildern: Werden sie größer, kleiner oder bleiben sie gleich? Mit dem Gitter kannst du Abstände ablesen.',
+  6: [() => 'Ein Stroboskopbild zeigt den Körper mehrmals – immer im gleichen Zeitabstand. So siehst du, wie sich die Bewegung entwickelt.',
+      () => 'Vergleiche die Abstände zwischen den Abbildern: Werden sie größer, kleiner oder bleiben sie gleich?' + (D1() ? '' : ' Schau dir dabei die waagerechten und die senkrechten Abstände getrennt an.') + ' Mit dem Gitter kannst du Abstände ablesen.',
+      () => '<p><b>Schau mal:</b> Das Gitter ist jetzt eingeblendet (Abstand siehe Legende bzw. 10 cm).</p><p>Gleiche Abstände bedeuten gleiche Geschwindigkeit, wachsende Abstände eine schnellere Bewegung.</p>',
       () => { S.layers.grid = true; App.refresh(); }],
-  7: ['Ein Modell ist eine Funktion, die zu deinen Messpunkten passt. Ihre Werte sagen etwas über die Bewegung aus.',
-      'Wähle einen Funktionstyp und verschieb die Regler, bis die Kurve im kleinen Diagramm durch die Punkte geht. R² zeigt, wie gut es passt (1 = perfekt). Probier ruhig mehrere Typen aus.', null],
-  8: ['Im Diagramm siehst du, wie sich der Ort mit der Zeit ändert. Daraus kannst du auf die Geschwindigkeit schließen.',
-      'Ist der Graph eine Gerade, bleibt die Geschwindigkeit gleich. Ist er gekrümmt, ändert sie sich. Über „+ Diagramm“ holst du dir z. B. das t-v-Diagramm dazu. Mit „Bilder für die Mappe“ speicherst du alles für deine Aufzeichnungen.',
+  7: [() => 'Ein Modell ist eine Funktion, die zu deinen Messpunkten passt. Ihre Werte sagen etwas über die Bewegung aus.' + (D1() ? '' : ' In 2D brauchst du ein Modell für x(t) und eines für y(t).'),
+      () => 'Wähle einen Funktionstyp und verschieb die Regler, bis die Kurve im kleinen Diagramm durch die Punkte geht. R² zeigt, wie gut es passt (1 = perfekt). Probier ruhig mehrere Typen aus.' + (D1() ? '' : ' Wechsle oben zwischen den Reitern x(t) und y(t).'),
+      () => '<p>Tipp zum Vorgehen: Erst den Funktionstyp nach der Form des Graphen wählen (gerade → linear, gekrümmt → quadratisch), dann den Startwert, dann die übrigen Regler.</p><p>Hast du selbst probiert, macht dir „✨ Vorschlag der App“ einen Vorschlag zum Vergleich.</p>', null],
+  8: [() => 'Im Diagramm siehst du, wie sich der Ort mit der Zeit ändert. Daraus kannst du auf die Geschwindigkeit schließen.',
+      () => (D1() ? 'Ist der t-s-Graph eine Gerade, bleibt die Geschwindigkeit gleich. Ist er gekrümmt, ändert sie sich.' : 'Vergleiche das t-x- und das t-y-Diagramm: Welcher Graph ist eine Gerade, welcher ist gekrümmt?') + ' Über „+ Diagramm“ holst du dir z. B. das t-v-Diagramm dazu. Mit „Bilder für die Mappe“ speicherst du alles für deine Aufzeichnungen.',
+      () => '<p>Im t-v-Diagramm siehst du die Geschwindigkeit direkt. Die Linie des Modells ist dort seine Ableitung.</p><p>„Bilder für die Mappe“ erzeugt fertige Bilder mit großer Schrift – zum Speichern oder Teilen.</p>',
       () => { $('#sGal').classList.add('pulse'); setTimeout(() => $('#sGal').classList.remove('pulse'), 3200); }]
 };
 const Help = {
@@ -2984,11 +3012,10 @@ const Help = {
     const l = (this.lvl[st] || 0) + 1;
     if (l > 3) { this.lvl[st] = 0; box.hidden = true; btn.textContent = '💡 Hilfe'; return; }
     this.lvl[st] = l;
-    const guide = sec.querySelector('details.guide'), long = guide ? [...guide.children].filter(e => e.tagName !== 'SUMMARY').map(e => e.outerHTML).join('') : '';
-    const txt = l === 1 ? `<p>${H[0]}</p>` : l === 2 ? `<p>${H[1]}</p>` : (H[2] ? '<p><b>Schau mal:</b> Die App zeigt es dir im Bild.</p>' : '') + long;
+    const txt = l === 1 ? `<p>${H[0]()}</p>` : l === 2 ? `<p>${H[1]()}</p>` : H[2]();
     box.innerHTML = `<div class="lvl">Hilfe ${l} von 3 – ${['Denkanstoß', 'Tipp', 'So geht es'][l - 1]}</div>${txt}`; box.hidden = false;
     btn.textContent = l < 3 ? '💡 Mehr Hilfe' : '💡 Hilfe schließen';
-    if (l === 3 && typeof H[2] === 'function') H[2]();
+    if (l === 3 && typeof H[3] === 'function') H[3]();
   },
   reset() { this.lvl = {}; $$('.helpbox').forEach(b => b.hidden = true); $$('[data-helpbtn]').forEach(b => b.textContent = '💡 Hilfe'); }
 };
@@ -3030,6 +3057,7 @@ function setStep(n) {
   document.body.classList.toggle('wide', n === 8);
   setTool(isSimple() && DEFAULT_TOOL_SIMPLE[n] ? DEFAULT_TOOL_SIMPLE[n] : DEFAULT_TOOL[n]);
   if (prev !== n) Help.reset();
+  document.body.classList.toggle('fb-min', n === 1); document.body.classList.toggle('fb-off', n !== 1 && n !== 3 && n !== 5);
   if (n === 3) setTimeout(() => { Trim.pos(); Trim.thumbs(); }, 0);
   if (n === 4 && isSimple() && !S.coord.userSet) autoAxes();
   if (n === 6 && isSimple() && Src.cur && Data.stroboFrames().length && (!S.strobo.valid || S.strobo.stale)) setTimeout(async () => { await Strobo.build(true); App.refresh(); }, 30);
@@ -3267,13 +3295,14 @@ function init() {
     if (b.dataset.help) { e.preventDefault(); showHelp(b); return; }
     $('#pop').style.display = 'none';
     if (b.dataset.tool) { setTool(S.tool === b.dataset.tool && b.dataset.tool !== 'pan' ? 'pan' : b.dataset.tool); return; }
-    if (b.dataset.go) { Nav.go(S.cur + +b.dataset.go); return; }
+    if (b.dataset.go) { if (isSimple() && S.step === 3 && S.nFrames) Trim.nudge(+b.dataset.go); else Nav.go(S.cur + +b.dataset.go); return; }
     if (b.dataset.close != null) { closeModal(); return; }
     if (b.dataset.follow) { const m = S.models[b.dataset.follow]; m.follow = true; App.refresh(); return; }
     if (b.dataset.chartpng) { Charts.png(b.dataset.chartpng); return; }
     if (b.dataset.helpbtn != null) { Help.next(+b.closest('.step').dataset.step); return; }
     if (b.dataset.slowmo != null) { if (b.dataset.slowmo === '0') { S.slow = 1; S.ui.slowMo = false; } else { S.ui.slowMo = true; setTimeout(() => $('#sRecFps').focus(), 0); } App.refresh(); return; }
     if (b.dataset.fnsug) { fnApplySuggestion(b.dataset.fnsug); return; }
+    if (b.dataset.fncoord) { FnUI.cur = b.dataset.fncoord; FnUI.build(); return; }
     if (b.dataset.wtip != null) { const w = Warn.list[+b.dataset.wtip]; if (w) { const pop = $('#pop'); pop.innerHTML = `<b>${esc(w.title)}</b><br>${esc(w.text)}`; pop.style.display = 'block'; const r = b.getBoundingClientRect(); pop.style.left = clamp(r.left - 100, 8, window.innerWidth - pop.offsetWidth - 8) + 'px'; pop.style.top = (r.bottom + 6) + 'px'; } return; }
     if (b.dataset.wx != null) { const w = Warn.list[+b.dataset.wx]; if (w) Warn.off.add(w.title); App.refresh(); return; }
     if (b.dataset.fntype) { const [c, ty] = b.dataset.fntype.split(':'); FnUI.setType(c, ty); return; }
@@ -3372,7 +3401,7 @@ function init() {
 }
 init();
 // Für Tests und Kolleg*innen, die etwas ausprobieren wollen (Entwicklerkonsole):
-window.VA = { get S() { return S; }, estimateFps, gray, estimateShift, shiftPoints, exclusionMap, Ana, View, Geo, Data, App, Tracker, Strobo, Quality, fitData, setStep, Nav, IMG, Src, Hist, ColorPrev, colorMap, sampleColor, Input, APP_VERSION, Gallery, exportRegion, FnUI, fnFit, fnR2, chartsFor, DemoSource1D, WEB_BUILD, IS_IOS, download, AutoDetect, Crop, Trim, Help, fnSuggest, bahnAnalyse, setView, isSimple, order, stepDone };
+window.VA = { get S() { return S; }, estimateFps, gray, estimateShift, shiftPoints, exclusionMap, Ana, View, Geo, Data, App, Tracker, Strobo, Quality, fitData, setStep, Nav, IMG, Src, Hist, ColorPrev, colorMap, sampleColor, Input, APP_VERSION, Gallery, exportRegion, Scene, HILFE, FnUI, fnFit, fnR2, chartsFor, DemoSource1D, WEB_BUILD, IS_IOS, download, AutoDetect, Crop, Trim, Help, fnSuggest, bahnAnalyse, setView, isSimple, order, stepDone };
 </script>
 </body>
 </html>

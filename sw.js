@@ -1,7 +1,7 @@
 // Service Worker der Videoanalyse-App: speichert alle Dateien beim ersten Aufruf (offline nutzbar).
 // Der Cache-Name enthält die Versionsnummer – bei einer neuen Version wird neu geladen.
 // Es werden nur Dateien der eigenen Adresse zwischengespeichert; Videos und Messwerte verlassen das Gerät nie.
-const CACHE = 'videoanalyse-4.0';
+const CACHE = 'videoanalyse-4.1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,9 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 // zuerst aus dem Zwischenspeicher, sonst aus dem Netz (nur eigene Adresse)
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.includes('/download/')) return;   // PC-Download (ZIP) nie zwischenspeichern – immer die aktuelle Fassung
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
